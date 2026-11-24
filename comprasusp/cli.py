@@ -3,6 +3,8 @@
 Cada comando corresponde a uma etapa do processo de compra que discutimos na reunião:
 
   importar-dossies   aprende com demandas antigas (PDFs do Drive) -> catálogo de códigos
+  auditar-dossies    acha erros em dossiês já enviados (valor, extenso, tipo de bem)
+  reaproveitar       começa uma demanda nova a partir do PDF da compra do ano anterior
   buscar-codigo      procura códigos para um item novo (catálogo do PME + Compras.gov)
   conferir-codigos   confere se os códigos de uma demanda batem entre si
   verificar-descricao aponta descrição genérica (material ruim) ou restritiva (marca/deserta)
@@ -36,6 +38,34 @@ def cmd_importar(a):
     print(f"{lidos} dossiês lidos; catálogo com {itens} itens em {a.saida}")
     for p in problemas:
         print("  problema:", p)
+
+
+def cmd_auditar(a):
+    from comprasusp.auditoria import auditar_pasta, relatorio
+
+    txt = relatorio(auditar_pasta(a.pasta))
+    if a.saida:
+        Path(a.saida).write_text(txt, encoding="utf-8")
+        print(txt.split("## Detalhes")[0])
+        print(f"Relatório completo em {a.saida}")
+    else:
+        print(txt)
+
+
+def cmd_reaproveitar(a):
+    from comprasusp.dossie import ler_pdf
+    from comprasusp.modelo import salvar
+    from comprasusp.reaproveitar import demanda_de_dossie
+
+    d = ler_pdf(a.pdf)
+    if not d.itens:
+        sys.exit("Não reconheci itens nesse PDF. É um dossiê de demanda do Mercúrio?")
+    nova = demanda_de_dossie(d, com_textos=not a.sem_textos)
+    destino = Path(a.saida or RAIZ / "entrada" / f"repetir-{d.numero or Path(a.pdf).stem}.yaml")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    salvar(nova, destino)
+    print(f"Criado {destino} a partir da demanda {d.numero}: {len(nova.itens)} item(ns), códigos e textos do ETP.")
+    print("Atualize: DFD do ano, verba, quantidades, orçamentos NOVOS e o que mudou no uso.")
 
 
 def cmd_buscar(a):
@@ -185,6 +215,17 @@ def main(argv=None):
     s.add_argument("pasta", help="pasta com os PDFs (baixados do Drive)")
     s.add_argument("--saida", default=str(RAIZ / "dados" / "catalogo_usado.csv"))
     s.set_defaults(f=cmd_importar)
+
+    s = sub.add_parser("auditar-dossies", help="procura erros em dossiês já enviados (valor, extenso, tipo de bem)")
+    s.add_argument("pasta")
+    s.add_argument("--saida", help="grava o relatório em markdown")
+    s.set_defaults(f=cmd_auditar)
+
+    s = sub.add_parser("reaproveitar", help="cria uma demanda nova a partir do PDF de uma compra anterior")
+    s.add_argument("pdf")
+    s.add_argument("--saida", help="arquivo YAML de saída (padrão: entrada/repetir-<numero>.yaml)")
+    s.add_argument("--sem-textos", action="store_true", help="não copia os textos do ETP antigo")
+    s.set_defaults(f=cmd_reaproveitar)
 
     s = sub.add_parser("buscar-codigo", help="procura códigos para um item")
     s.add_argument("texto", help='ex.: "pilha alcalina 9v"')

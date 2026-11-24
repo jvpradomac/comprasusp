@@ -10,13 +10,13 @@ A reunião descreveu o caminho de uma compra assim. Ao lado, o que o repositóri
 
 | Etapa (como é hoje) | Dor apontada na reunião | O que o comprasusp faz | Comando |
 | --- | --- | --- | --- |
-| 1. Entender o pedido do docente | Informação chega solta | Ficha da demanda em YAML, montada em conversa com o Claude | `/nova-demanda` |
+| 1. Entender o pedido do docente | Informação chega solta; muita compra se repete todo ano | Ficha da demanda em YAML, montada em conversa com o Claude, ou criada a partir do PDF da compra anterior (itens, códigos e textos do ETP) | `/nova-demanda`, `reaproveitar` |
 | 2. Achar os códigos (CATMAT, Cód.Mat., Cód.Bem, classe, despesa) | **A parte mais difícil.** Vários códigos que precisam bater | Busca no catálogo do PME (98 itens já aceitos, tirados de 49 dossiês) e no Compras.gov | `buscar-codigo` |
 | 3. Conferir se os códigos batem | Erro só aparece quando Compras devolve | Confere tipo de bem x item de despesa, combinação já usada, unidade, CATMAT ativo | `conferir-codigos` |
 | 4. Escrever a descrição | Genérica = material ruim; restritiva = deserta ou direcionada | Verificador aponta marca, termo vago, medida exata sem tolerância, falta de norma; Claude reescreve | `verificar-descricao`, `/especificar-item` |
 | 5. Orçamentos e preço | 3 orçamentos com frete, +30% sobre varejo, sem Shopee/ML | Memorial automático com frete e margem; compara com preços que o governo pagou | `memorial`, `pesquisar-precos` |
 | 6. ETP, TRP, ARP | Texto genérico, valores divergentes, extenso errado, tipo de bem trocado | Claude redige pelos blocos de `instrucoes/`; o código preenche valores, extenso, quantidades e tipo de bem | `gerar`, `/gerar-pacote` |
-| 7. Revisão | Ninguém revisa antes de Compras | Checagem de 15 regras + "advogado do diabo" | `checar`, `/advogado-do-diabo` |
+| 7. Revisão | Ninguém revisa antes de Compras | Checagem de 15 regras + "advogado do diabo". A mesma lógica audita dossiês antigos | `checar`, `/advogado-do-diabo`, `auditar-dossies` |
 | 8. Lançar no Mercúrio | Copiar e colar campo a campo | Robô Playwright digita com a pessoa logada; nunca encaminha | `mercurio preencher` |
 
 ## Como as peças se encaixam
@@ -36,6 +36,18 @@ A reunião descreveu o caminho de uma compra assim. Ao lado, o que o repositóri
 
 O arquivo YAML da demanda é o centro: todos os comandos leem e escrevem nele. Um exemplo completo e comentado está em [`exemplos/demanda-exemplo.yaml`](exemplos/demanda-exemplo.yaml).
 
+## O que a auditoria achou nos dossiês reais
+
+Rodando `auditar-dossies` nos 49 dossiês do Drive (leva segundos), 26 têm pelo menos um ponto que a checagem pegaria antes do envio:
+
+| Problema | Dossiês |
+| --- | --- |
+| TRP marca "Bem Permanente"/"Bem de Consumo" diferente do item de despesa | 15 |
+| Valor do ETP diferente do valor total do cabeçalho | 12 |
+| Valor por extenso errado ou mal escrito ("setenta e dois centavos" para R$ ...,02; "novescentos"; "dois mel") | 5 |
+
+Nenhum desses erros acontece num pacote gerado pelo comprasusp, porque esses dados são calculados a partir dos itens, não digitados.
+
 ## Divisão de trabalho: código x Claude x pessoa
 
 - **Código (sem IA, sem custo):** ler PDFs, buscar e conferir códigos, contas do memorial, valor por extenso, consistência entre documentos, preencher telas. Coisas que precisam dar sempre o mesmo resultado.
@@ -47,6 +59,8 @@ O arquivo YAML da demanda é o centro: todos os comandos leem e escrevem nele. U
 | Pasta | O que é | Explicação curta |
 | --- | --- | --- |
 | `comprasusp/dossie.py` | Leitor de dossiês | Extrai códigos, preço e características dos PDFs do Mercúrio. Descarta dados pessoais. |
+| `comprasusp/auditoria.py` | Auditoria | Confere valor do ETP, extenso (lendo o texto de volta para número) e tipo de bem em dossiês já enviados. |
+| `comprasusp/reaproveitar.py` | Compra repetida | Cria a demanda nova a partir do PDF da anterior, sem copiar preço nem DFD. |
 | `comprasusp/codigos/` | Busca e conferência de códigos | `busca.py` procura parecidos; `conferir.py` diz se os códigos batem. |
 | `comprasusp/comprasgov_api.py` | Cliente do Compras.gov | Catálogo CATMAT e preços praticados, API pública sem senha. |
 | `comprasusp/especificacao/` | Verificador de descrição | Regras + lista de marcas (`marcas.txt`, editável). |

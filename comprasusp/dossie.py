@@ -80,7 +80,9 @@ class ItemDossie:
 
     def descricao_curta(self) -> str:
         tipo = self.caracteristicas.get("TIPO") or self.caracteristicas.get("NOME") or ""
-        partes = [self.descricao_grupo.split("  ")[-1].strip(" /"), tipo]
+        ultimo = self.descricao_grupo.split("  ")[-1]
+        ultimo = " ".join(ultimo.replace("/", " ").split())
+        partes = [ultimo, tipo]
         return " - ".join(p for p in partes if p)
 
 
