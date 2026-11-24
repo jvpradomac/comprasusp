@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>ComprasUSP demo</title>
+<style>
+:root{--ac:#E8572A;--ac2:#F59E62;--ink:#18181b;--mut:#6b6b73;--ok:#1f9d55;--warn:#d97706;--bad:#dc2626;--card:#ffffff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden;background:#fbf6f1;font-family:Inter,sans-serif;color:var(--ink)}
+#bg{position:absolute;inset:0;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+#dots{position:absolute;inset:0;background-image:radial-gradient(rgba(232,87,42,.18) 1.2px,transparent 1.3px);background-size:22px 22px;
+  -webkit-mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%);mask-image:radial-gradient(ellipse at center,transparent 35%,#000 85%)}
+.scene{position:absolute;inset:0;display:none}
+.a{will-change:transform,opacity}
+.c{position:absolute;left:0;right:0;text-align:center}
+h1{font-family:"Inter Display",Inter;font-weight:700;letter-spacing:-.03em}
+.big{font-size:64px;line-height:1.05}
+.mid{font-size:44px;line-height:1.1}
+.ac{color:var(--ac)}
+.mut{color:var(--mut)}
+.card{background:var(--card);border-radius:18px;box-shadow:0 20px 60px rgba(120,60,20,.14),0 2px 6px rgba(0,0,0,.05);position:absolute}
+.term{background:#1d1b22;color:#ece9f1;border-radius:16px;box-shadow:0 30px 80px rgba(60,20,10,.28);position:absolute;font-family:"JetBrains Mono",monospace;font-size:15px;overflow:hidden}
+.term .bar{height:34px;background:#2a2730;display:flex;align-items:center;padding:0 14px;gap:8px}
+.term .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.term .bar span{margin-left:12px;font-family:Inter;font-size:12px;color:#a8a3b3}
+.term pre{padding:16px 20px;white-space:pre;line-height:1.55;font-family:inherit}
+.pr{color:#f59e62}.g{color:#7ee2a8}.y{color:#facc15}.r{color:#f87171}.d{color:#8c8798}.w{color:#fff;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:17px;font-weight:600;background:#fff;box-shadow:0 6px 20px rgba(120,60,20,.12)}
+.tag{display:inline-block;padding:3px 10px;border-radius:7px;font-size:13px;font-weight:700;letter-spacing:.02em}
+.t-ok{background:#dcfce7;color:#166534}.t-w{background:#fef3c7;color:#92400e}.t-b{background:#fee2e2;color:#991b1b}.t-m{background:#ede9fe;color:#5b21b6}
+.num{font-family:"Inter Display";font-weight:800;font-size:96px;letter-spacing:-.04em;color:var(--ac)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:7px 10px;text-align:left;border-bottom:1px solid #f1e9e2}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.logo{display:inline-flex;width:84px;height:84px;border-radius:22px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 18px 40px rgba(232,87,42,.35);align-items:center;justify-content:center}
+.field{border:1.5px solid #e7ddd4;border-radius:10px;padding:9px 12px;font-size:14px;min-height:40px;background:#fffdfb}
+.lbl{font-size:12px;font-weight:600;color:var(--mut);margin:10px 0 5px}
+.cursor{display:inline-block;width:2px;height:1em;background:currentColor;vertical-align:-2px;margin-left:2px}
+.doc{width:150px;height:190px;border-radius:12px;background:#fff;box-shadow:0 18px 40px rgba(120,60,20,.16);position:absolute;padding:16px}
+.doc .ln{height:7px;border-radius:4px;background:#efe6de;margin:8px 0}
+.doc b{display:block;font-size:22px;font-family:"Inter Display";letter-spacing:-.02em}
+.doc small{font-size:11px;color:var(--mut)}
+.badge{position:absolute;top:-10px;right:-10px;background:var(--ok);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:4px 9px}
+.strike{position:relative}
+.strike:after{content:"";position:absolute;left:-6px;right:-6px;top:50%;height:3px;background:var(--bad);transform:scaleX(var(--k,0));transform-origin:left}
+</style>
+</head>
+<body>
+<div id="bg"><div class="blob" id="b1" style="width:560px;height:560px;background:#f9b98f"></div><div class="blob" id="b2" style="width:480px;height:480px;background:#ffd6b8"></div><div class="blob" id="b3" style="width:420px;height:420px;background:#f6a07a"></div><div id="dots"></div></div>
+
+<!-- S1: abertura -->
+<div class="scene" data-s="0" data-e="5.6">
+  <div class="c a" data-t="0.2" data-an="scale" style="top:190px"><span class="logo"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><path d="M10 11l2 2 4-4"/></svg></span></div>
+  <h1 class="c big a" data-t="0.6" style="top:300px">Compras<span class="ac">USP</span></h1>
+  <div class="c a" data-t="1.4" style="top:390px;font-size:26px;color:var(--mut)"><span data-type="1.5" data-cps="34">Demandas de compra do PME, do pedido ao Mercúrio.</span></div>
+  <div class="c a" data-t="3.4" style="top:470px"><span class="chip"><span class="tag t-m">MVP</span> Departamento de Engenharia Mecânica · Poli-USP</span></div>
+</div>
+
+<!-- S2: o problema -->
+<div class="scene" data-s="5.6" data-e="12.2">
+  <h1 class="c mid a" data-t="0.1" style="top:110px">Hoje, cada demanda é <span class="ac">montada à mão.</span></h1>
+  <div class="card a" data-t="0.8" data-an="up" style="left:120px;top:250px;width:310px;height:200px;padding:26px">
+    <div class="num" data-count="1.0" data-to="108">0</div><div style="font-size:19px;font-weight:600">DFDs no PCA</div><div class="mut" style="font-size:15px">feitos por 2 pessoas</div></div>
+  <div class="card a" data-t="1.3" data-an="up" style="left:485px;top:250px;width:310px;height:200px;padding:26px">
+    <div class="num" data-count="1.5" data-to="70" data-pre="~">0</div><div style="font-size:19px;font-weight:600">demandas em março</div><div class="mut" style="font-size:15px">de cerca de 100 no ano</div></div>
+  <div class="card a" data-t="1.8" data-an="up" style="left:850px;top:250px;width:310px;height:200px;padding:26px">
+    <div class="num" style="font-size:72px;line-height:1.3">5 docs</div><div style="font-size:19px;font-weight:600">por demanda</div><div class="mut" style="font-size:15px">ETP · ARP · TRP · memorial · itens</div></div>
+  <div class="c a" data-t="3.0" style="top:510px;display:flex;justify-content:center;gap:14px">
+    <span class="chip">🔎 códigos que não batem</span><span class="chip">📉 compra deserta</span><span class="chip">💸 preço alto</span><span class="chip">📝 texto genérico</span></div>
+  <div class="c a mut" data-t="4.2" style="top:590px;font-size:15px">Números citados na reunião de planejamento do projeto</div>
+</div>
+
+<!-- S3: auditoria -->
+<div class="scene" data-s="12.2" data-e="20.4">
+  <h1 class="c mid a" data-t="0.1" style="top:70px">Lemos <span class="ac">49 dossiês</span> já enviados.</h1>
+  <div class="term a" data-t="0.6" data-an="up" style="left:110px;top:160px;width:560px;height:430px">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Prompt de Comando · computador do PME</span></div>
+<pre><span class="pr">&gt;</span> <span data-type="0.9" data-cps="30">comprasusp auditar-dossies C:\dossies</span>
+<span class="a" data-t="2.4" data-an="fade"><span class="w">49 dossiês lidos, 26 com algo para conferir.</span>
+
+<span class="d">Tipo                      Ocorrências</span>
+TIPO_BEM                  <span class="y">15</span>
+VALOR_DIVERGENTE          <span class="y">12</span>
+EXTENSO_MAL_ESCRITO        <span class="y">3</span>
+EXTENSO_ERRADO             <span class="y">2</span></span>
+<span class="a" data-t="3.4" data-an="fade"><span class="d">─────────────────────────────────────────</span>
+<span class="r">EXTENSO_ERRADO</span>  R$ 12.146,02 escrito como
+"...e <span class="r">setenta e dois</span> centavos"
+<span class="g">correto:</span> "...e dois centavos"</span>
+</pre></div>
+  <div class="card a" data-t="2.6" data-an="left" style="left:720px;top:180px;width:450px;padding:22px 26px">
+    <div style="font-size:15px;font-weight:700;margin-bottom:12px">Encontrado nos PDFs reais</div>
+    <div style="font-size:16px;line-height:1.5">
+      <div class="a" data-t="2.9" data-an="fade">📦 <b>15</b> TRPs com tipo de bem diferente do item de despesa</div>
+      <div class="a" data-t="3.3" data-an="fade" style="margin-top:8px">💰 <b>12</b> ETPs com valor diferente do cabeçalho</div>
+      <div class="a" data-t="3.7" data-an="fade" style="margin-top:8px">✍️ <b>5</b> valores por extenso errados<br><span class="mut" style="font-size:14px">"novescentos", "dois mel", "vinte e e seis"</span></div>
+    </div></div>
+  <div class="a" data-t="4.6" data-an="up" style="position:absolute;left:720px;top:470px;width:450px;font-size:22px;font-weight:600;line-height:1.3">No comprasusp esses dados são <span class="ac">calculados</span>, não digitados.</div>
+</div>
+
+<!-- S4: códigos -->
+<div class="scene" data-s="20.4" data-e="28.8">
+  <h1 class="c mid a" data-t="0.1" style="top:60px">Códigos: <span class="ac">a parte mais difícil.</span></h1>
+  <div class="c a mut" data-t="0.5" style="top:122px;font-size:19px">CATMAT · Cód.Mat. · Cód.Bem · classe · item de despesa. Todos precisam bater.</div>
+  <div class="term a" data-t="0.8" data-an="up" style="left:90px;top:180px;width:1100px;height:300px">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>buscar-codigo</span></div>
+<pre><span class="pr">&gt;</span> <span data-type="1.1" data-cps="30">comprasusp buscar-codigo "pilha alcalina 9v"</span>
+<span class="a" data-t="2.6" data-an="fade"><span class="d">== Já usados pelo PME (catálogo local: 98 itens de 49 dossiês) ==</span>
+<span class="g">[88.6]</span> CATMAT <span class="w">368173</span> | Cód.Mat <span class="w">327786</span> | Cód.Bem <span class="w">6775039</span> | classe 6135 | despesa 3390.30 (consumo)
+       BATERIAS NAO RECARREGAVEIS · ALCALINA · 9V · demanda 202600131530
+<span class="y">[75.3]</span> CATMAT 319796 | Cód.Mat 327808 | Cód.Bem 8761680 | classe 6135 | CARTELA 4 UNIDADE
+       BATERIAS NAO RECARREGAVEIS · ALCALINA · 1,5V AAA
+<span class="d">== Compras.gov (CATMAT online) ==  candidatos pela descrição</span></span></pre></div>
+  <div class="a" data-t="4.0" data-an="up" style="position:absolute;left:90px;top:505px;display:flex;gap:14px">
+    <span class="chip"><span class="tag t-ok">OK</span> combinação já aceita por Compras</span>
+    <span class="chip"><span class="tag t-ok">OK</span> despesa 3390.30 = consumo</span>
+    <span class="chip"><span class="tag t-w">ALERTA</span> Cód.Bem usado com outro CATMAT</span></div>
+  <div class="a mut" data-t="5.0" data-an="fade" style="position:absolute;left:92px;top:575px;font-size:16px"><b style="color:var(--ink)">conferir-codigos</b> avisa antes de Compras devolver.</div>
+</div>
+
+<!-- S5: descrição -->
+<div class="scene" data-s="28.8" data-e="36.0">
+  <h1 class="c mid a" data-t="0.1" style="top:70px">Nem <span class="ac">genérica</span>, nem <span class="ac">restritiva</span>.</h1>
+  <div class="card a" data-t="0.6" data-an="up" style="left:140px;top:180px;width:1000px;padding:26px 30px">
+    <div class="lbl" style="margin-top:0">Descrição do item</div>
+    <div class="field" style="font-size:20px;padding:14px 16px"><span data-type="0.9" data-cps="40">Paquímetro digital <span class="hl1">Mitutoyo</span> <span class="hl2">150mm</span> de <span class="hl3">boa qualidade</span></span></div>
+    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-size:15px">
+      <div class="a" data-t="2.4" data-an="up"><span class="tag t-b">RESTRITIVO</span><div style="margin-top:6px"><b>"Mitutoyo"</b>: marca direciona a compra.</div></div>
+      <div class="a" data-t="2.8" data-an="up"><span class="tag t-w">ATENÇÃO</span><div style="margin-top:6px"><b>"150mm"</b>: medida exata sem tolerância.</div></div>
+      <div class="a" data-t="3.2" data-an="up"><span class="tag t-b">GENÉRICO</span><div style="margin-top:6px"><b>"boa qualidade"</b>: ninguém consegue conferir.</div></div>
+    </div></div>
+  <div class="card a" data-t="4.0" data-an="up" style="left:140px;top:430px;width:1000px;padding:20px 30px;border:2px solid #bbf7d0">
+    <div class="lbl" style="margin-top:0;color:var(--ok)">Depois do /especificar-item (Claude)</div>
+    <div style="font-size:17px;line-height:1.5">Paquímetro digital, faixa de medição <b>mínima de 150 mm</b>, resolução <b>0,01 mm ou melhor</b>, aço inoxidável, certificado de calibração, garantia mínima de 12 meses.</div></div>
+</div>
+
+<!-- S6: preço -->
+<div class="scene" data-s="36.0" data-e="43.4">
+  <h1 class="c mid a" data-t="0.1" style="top:60px">Preço sem pagar caro <span class="ac">e sem ficar deserta.</span></h1>
+  <div class="card a" data-t="0.6" data-an="up" style="left:90px;top:160px;width:720px;padding:22px 26px">
+    <div style="font-size:15px;font-weight:700;margin-bottom:8px">Memorial de orçamentos · 48 pilhas 9 V</div>
+    <table><tr><th>Fornecedor</th><th>Fonte</th><th>Unitário</th><th>Frete</th><th>Ajustado</th></tr>
+      <tr class="a" data-t="1.0" data-an="fade"><td>Fornecedor A</td><td>fornecedor</td><td>R$ 22,90</td><td>R$ 25,00</td><td><b>R$ 23,42</b></td></tr>
+      <tr class="a" data-t="1.3" data-an="fade"><td>Fornecedor B</td><td>fornecedor</td><td>R$ 24,50</td><td>R$ 0,00</td><td><b>R$ 24,50</b></td></tr>
+      <tr class="a" data-t="1.6" data-an="fade"><td>Loja C</td><td>varejo <span class="tag t-m">+30%</span></td><td>R$ 18,90</td><td>R$ 15,00</td><td><b>R$ 24,98</b></td></tr>
+    </table>
+    <div class="a" data-t="2.3" data-an="fade" style="margin-top:14px;display:flex;justify-content:space-between;font-size:18px"><span>Estimado: <b>R$ 24,30</b> /un.</span><span>Total: <b class="ac">R$ 1.166,40</b></span></div>
+  </div>
+  <div class="a" data-t="2.0" data-an="left" style="position:absolute;left:850px;top:170px;width:340px;display:flex;flex-direction:column;gap:12px">
+    <div class="chip" style="border-radius:14px">🚚 frete rateado por unidade</div>
+    <div class="chip" style="border-radius:14px">🛒 Shopee e Mercado Livre recusados</div>
+    <div class="chip" style="border-radius:14px">🏛️ comparação com preços do Compras.gov</div>
+  </div>
+  <div class="a" data-t="3.4" data-an="up" style="position:absolute;left:90px;top:470px;width:1100px;display:flex;gap:16px">
+    <div class="card" style="position:relative;flex:1;padding:16px 20px"><span class="tag t-b">SOBREPREÇO</span><div style="margin-top:6px;font-size:15px">estimativa muito acima do que outros órgãos pagaram</div></div>
+    <div class="card" style="position:relative;flex:1;padding:16px 20px"><span class="tag t-w">RISCO DE DESERTA</span><div style="margin-top:6px;font-size:15px">estimativa muito abaixo do mercado público</div></div>
+    <div class="card" style="position:relative;flex:1;padding:16px 20px"><span class="tag t-ok">OK</span><div style="margin-top:6px;font-size:15px">dentro da faixa: segue para os documentos</div></div>
+  </div>
+</div>
+
+<!-- S7: documentos -->
+<div class="scene" data-s="43.4" data-e="51.8">
+  <h1 class="c mid a" data-t="0.1" style="top:56px">ETP, TRP e ARP <span class="ac">coerentes entre si.</span></h1>
+  <div class="term a" data-t="0.5" data-an="up" style="left:80px;top:150px;width:520px;height:150px">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>gerar</span></div>
+<pre><span class="pr">&gt;</span> <span data-type="0.8" data-cps="30">comprasusp gerar pilhas-lab.yaml</span>
+<span class="a g" data-t="2.0" data-an="fade">Gerado: ETP.docx TRP.docx ARP.docx
+        memorial.md  checagem.md</span></pre></div>
+  <div class="doc a" data-t="2.2" data-an="up" style="left:90px;top:340px"><span class="badge">.docx</span><b>ETP</b><small>13 incisos</small><div class="ln"></div><div class="ln" style="width:80%"></div><div class="ln"></div><div class="ln" style="width:60%"></div><div class="ln" style="width:90%"></div></div>
+  <div class="doc a" data-t="2.4" data-an="up" style="left:260px;top:340px"><span class="badge">.docx</span><b>TRP</b><small>Bem de Consumo ☒</small><div class="ln"></div><div class="ln" style="width:70%"></div><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:50%"></div></div>
+  <div class="doc a" data-t="2.6" data-an="up" style="left:430px;top:340px"><span class="badge">.docx</span><b>ARP</b><small>riscos</small><div class="ln"></div><div class="ln" style="width:75%"></div><div class="ln" style="width:90%"></div><div class="ln"></div></div>
+  <div class="card a" data-t="1.0" data-an="left" style="left:650px;top:150px;width:550px;padding:18px 22px">
+    <div style="font-size:15px;font-weight:700;margin-bottom:6px">checagem.md · 15 regras</div>
+    <table style="font-size:13px">
+      <tr class="a" data-t="1.4" data-an="fade"><td>Quantidades iguais em TRP, ETP e Itens</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="1.6" data-an="fade"><td>Valor total igual em ETP, memorial e Mercúrio</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="1.8" data-an="fade"><td>Extenso: "mil cento e sessenta e seis reais e quarenta centavos"</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="2.0" data-an="fade"><td>Tipo de bem coerente com o item de despesa</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="2.2" data-an="fade"><td>DFD citado no inciso IX</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="2.4" data-an="fade"><td>Sem marca ou requisito de um fabricante só</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="2.6" data-an="fade"><td>Três orçamentos recentes com frete</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="2.8" data-an="fade"><td>Nenhum orçamento de marketplace</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="3.0" data-an="fade"><td>Incisos obrigatórios I, IV, VI, VIII</td><td><span class="tag t-ok">OK</span></td></tr>
+      <tr class="a" data-t="3.2" data-an="fade"><td>Requisito com motivo de uso · texto genérico</td><td><span class="tag t-m">CLAUDE</span></td></tr>
+    </table></div>
+  <div class="a" data-t="4.2" data-an="up" style="position:absolute;left:80px;top:570px;width:530px;font-size:17px;line-height:1.4"><b>/advogado-do-diabo</b>: o Claude revisa como a Seção de Compras e diz se enviaria.</div>
+</div>
+
+<!-- S8: Mercúrio -->
+<div class="scene" data-s="51.8" data-e="60.4">
+  <h1 class="c mid a" data-t="0.1" style="top:52px">No Mercúrio, o robô digita. <span class="ac">Você decide.</span></h1>
+  <div class="card a" data-t="0.5" data-an="up" style="left:80px;top:140px;width:700px;height:480px;overflow:hidden">
+    <div style="height:38px;background:#f4eee8;display:flex;align-items:center;padding:0 14px;gap:8px;font-size:12px;color:var(--mut)"><i style="width:11px;height:11px;border-radius:50%;background:#ff5f57;display:inline-block"></i><i style="width:11px;height:11px;border-radius:50%;background:#febc2e;display:inline-block"></i><i style="width:11px;height:11px;border-radius:50%;background:#28c840;display:inline-block"></i><span style="margin-left:10px;background:#fff;border-radius:6px;padding:4px 10px;flex:1">página de demonstração · demanda em rascunho</span></div>
+    <div style="padding:16px 24px">
+      <div style="display:flex;gap:18px;font-size:13px;font-weight:600;border-bottom:1px solid #eee;padding-bottom:8px"><span class="mut">Folha de rosto</span><span class="mut">Itens</span><span style="color:var(--ac);border-bottom:2px solid var(--ac);padding-bottom:6px">ETP</span><span class="mut">ARP</span><span class="mut">TRP</span></div>
+      <div class="lbl">I - Necessidade da contratação</div>
+      <div class="field" style="height:66px"><span data-type="1.6" data-cps="55">Os multímetros portáteis das 12 bancadas do Laboratório de Medições usam pilha 9 V. Sem reposição, as aulas práticas ficam interrompidas.</span></div>
+      <div class="lbl">IV - Descrição da solução</div>
+      <div class="field" style="height:48px"><span data-type="4.2" data-cps="55">Fornecimento de 48 pilhas alcalinas 9 V, entrega única no PME.</span></div>
+      <div class="lbl">VI - Estimativa do valor</div>
+      <div class="field" style="height:48px"><span data-type="5.6" data-cps="60">R$ 1.166,40 (mil cento e sessenta e seis reais e quarenta centavos)</span></div>
+      <div style="display:flex;gap:12px;margin-top:16px">
+        <span style="padding:9px 16px;border-radius:9px;background:#f4eee8;font-size:13px;font-weight:600">Salvar rascunho</span>
+        <span class="strike" id="enc" style="padding:9px 16px;border-radius:9px;background:var(--ac);color:#fff;font-size:13px;font-weight:600">Encaminhar</span></div>
+    </div></div>
+  <div class="term a" data-t="0.9" data-an="left" style="left:820px;top:140px;width:380px;height:250px;font-size:13px">
+    <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>mercurio preencher</span></div>
+<pre><span class="a" data-t="1.1" data-an="fade"><span class="w">&gt;&gt;&gt; etp / inciso I</span>
+Preencher? [s/n/p]: <span class="g">s</span></span>
+<span class="a" data-t="3.8" data-an="fade"><span class="w">&gt;&gt;&gt; etp / inciso IV</span>
+Preencher? [s/n/p]: <span class="g">s</span></span>
+<span class="a" data-t="5.2" data-an="fade"><span class="w">&gt;&gt;&gt; etp / inciso VI</span>
+Preencher? [s/n/p]: <span class="g">s</span></span></pre></div>
+  <div class="a" data-t="1.4" data-an="left" style="position:absolute;left:820px;top:415px;width:380px;display:flex;flex-direction:column;gap:10px">
+    <div class="chip" style="border-radius:14px">🔐 login com a Senha Única de quem é dono do perfil</div>
+    <div class="chip" style="border-radius:14px">👀 cada campo confirmado na tela</div>
+    <div class="chip a" data-t="6.8" data-an="scale" style="border-radius:14px;background:#fee2e2;color:#991b1b">⛔ o robô nunca clica em Encaminhar</div>
+  </div>
+</div>
+
+<!-- S9: ganhos + fim -->
+<div class="scene" data-s="60.4" data-e="70">
+  <h1 class="c mid a" data-t="0.1" style="top:70px">O que muda para o <span class="ac">PME</span></h1>
+  <div style="position:absolute;left:110px;top:170px;width:1060px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+    <div class="card a" data-t="0.5" data-an="up" style="position:relative;padding:20px 24px"><div style="font-size:14px;color:var(--mut)">Códigos</div><div style="font-size:20px;font-weight:600;margin-top:4px">Busca manual → <span class="ac">candidatos em segundos</span>, já aceitos por Compras</div></div>
+    <div class="card a" data-t="0.8" data-an="up" style="position:relative;padding:20px 24px"><div style="font-size:14px;color:var(--mut)">Valores e extenso</div><div style="font-size:20px;font-weight:600;margin-top:4px">Digitados → <span class="ac">calculados</span>. Fim de ETP ≠ cabeçalho</div></div>
+    <div class="card a" data-t="1.1" data-an="up" style="position:relative;padding:20px 24px"><div style="font-size:14px;color:var(--mut)">Compra repetida</div><div style="font-size:20px;font-weight:600;margin-top:4px">Do zero → <span class="ac">começa do PDF do ano passado</span></div></div>
+    <div class="card a" data-t="1.4" data-an="up" style="position:relative;padding:20px 24px"><div style="font-size:14px;color:var(--mut)">Revisão</div><div style="font-size:20px;font-weight:600;margin-top:4px">Devolução de Compras → <span class="ac">15 regras antes de enviar</span></div></div>
+  </div>
+  <div class="c a" data-t="2.4" style="top:440px;font-size:18px;color:var(--mut)">Roda no computador do PME · sem API paga · nenhuma senha no código · assinatura sempre humana</div>
+  <div class="c a" data-t="3.8" data-an="scale" style="top:510px"><span class="logo" style="width:60px;height:60px;border-radius:16px;vertical-align:middle"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6.2"/><path d="M10 11l2 2 4-4"/></svg></span>
+    <span style="font-family:'Inter Display';font-weight:700;font-size:40px;letter-spacing:-.03em;vertical-align:middle;margin-left:14px">Compras<span class="ac">USP</span></span></div>
+  <div class="c a mut" data-t="4.4" style="top:600px;font-size:15px">github.com/jvpradomac/comprasusp · MVP · PME Poli-USP</div>
+</div>
+
+<script>
+const ease=x=>1-Math.pow(1-Math.min(Math.max(x,0),1),3);
+const scenes=[...document.querySelectorAll('.scene')];
+// store original text for typewriter
+document.querySelectorAll('[data-type]').forEach(el=>{el._html=el.innerHTML;el._len=el.textContent.length;});
+function typeHTML(el,n){ // reveal first n characters keeping inner tags
+  let out='',count=0; const tmp=document.createElement('div'); tmp.innerHTML=el._html;
+  function walk(node){ if(count>=n) return '';
+    if(node.nodeType===3){const s=node.textContent.slice(0,n-count);count+=s.length;return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+    let inner=''; node.childNodes.forEach(c=>inner+=walk(c));
+    const attrs=[...node.attributes].map(a=>`${a.name}="${a.value}"`).join(' ');
+    return `<${node.tagName.toLowerCase()} ${attrs}>${inner}</${node.tagName.toLowerCase()}>`; }
+  tmp.childNodes.forEach(c=>out+=walk(c)); return out;
+}
+window.render=function(t){
+  // background blobs drift
+  const b=[['b1',200,120,.13],['b2',820,340,.09],['b3',520,-60,.11]];
+  b.forEach(([id,x,y,sp],i)=>{const e=document.getElementById(id);e.style.left=(x+Math.sin(t*sp+i)*120)+'px';e.style.top=(y+Math.cos(t*sp*1.3+i)*90)+'px';});
+  scenes.forEach(sc=>{
+    const s=+sc.dataset.s,e=+sc.dataset.e;
+    if(t<s-0.01||t>e){sc.style.display='none';return;}
+    sc.style.display='block';
+    const lt=t-s; const out=ease((t-(e-0.45))/0.45); const inn=ease(lt/0.35);
+    sc.style.opacity=Math.min(inn,1-out); sc.style.transform=`scale(${1+out*0.04})`; sc.style.filter=out>0?`blur(${out*6}px)`:'none';
+    sc.querySelectorAll('.a').forEach(el=>{
+      const at=+(el.dataset.t||0); const k=ease((lt-at)/0.6); const an=el.dataset.an||'up';
+      el.style.opacity=k;
+      let tr='';
+      if(an==='up') tr=`translateY(${(1-k)*28}px)`;
+      else if(an==='left') tr=`translateX(${(1-k)*40}px)`;
+      else if(an==='scale') tr=`scale(${0.85+0.15*k})`;
+      el.style.transform=tr;
+    });
+    sc.querySelectorAll('[data-type]').forEach(el=>{
+      const st=+el.dataset.type, cps=+(el.dataset.cps||30);
+      const n=Math.max(0,Math.floor((lt-st)*cps));
+      const done=n>=el._len;
+      const blink=(Math.floor(lt*2)%2===0);
+      el.innerHTML=typeHTML(el,Math.min(n,el._len))+((lt>st-0.3&&(!done||blink)&&lt<st+el._len/cps+1.2)?'<span class="cursor"></span>':'');
+    });
+    sc.querySelectorAll('[data-count]').forEach(el=>{
+      const st=+el.dataset.count,to=+el.dataset.to; const k=ease((lt-st)/1.2);
+      el.textContent=(el.dataset.pre||'')+Math.round(to*k);
+    });
+    // highlight words in description
+    const hl=[['hl1',2.4,'#fee2e2'],['hl2',2.8,'#fef3c7'],['hl3',3.2,'#fee2e2']];
+    hl.forEach(([c,at,col])=>sc.querySelectorAll('.'+c).forEach(x=>{x.style.background=lt>at?col:'transparent';x.style.borderRadius='5px';x.style.padding='0 3px'}));
+    const enc=sc.querySelector('#enc'); if(enc) enc.style.setProperty('--k',ease((lt-6.8)/0.4));
+  });
+};
+render(0);
+</script>
+</body>
+</html>
