@@ -1,0 +1,7 @@
+# Documentos oficiais e dados ficam no Drive da USP, nunca no repositório
+*.pdf
+*.docx
+*.xlsx
+dados/
+saida/
+.env
