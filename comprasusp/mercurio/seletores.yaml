@@ -1,0 +1,91 @@
+# Mapa da tela do Mercúrio para o robô (Playwright).
+#
+# O QUE É: cada campo do Mercúrio que o robô preenche tem aqui um "seletor",
+# que é o endereço do campo dentro da página (como um CSS ou o texto do rótulo).
+#
+# POR QUE TEM TODO: ainda não vimos a tela do Mercúrio por dentro. Enquanto um
+# seletor estiver `null`, o robô NÃO mexe naquele campo: ele mostra o texto
+# pronto no terminal para a pessoa colar. Para descobrir os seletores, rode
+#     comprasusp mercurio gravar
+# (veja comprasusp/mercurio/README.md) e cole aqui o que aparecer.
+#
+# Formatos aceitos para cada seletor (Playwright):
+#   "#idDoCampo"                 CSS por id
+#   "textarea[name='inciso1']"   CSS por atributo
+#   "label=Finalidade"           pelo rótulo visível (o robô usa get_by_label)
+#   "text=Estudo Técnico"        pelo texto visível (para abas e botões)
+
+url_inicial: "https://uspdigital.usp.br/mercurioweb/"   # TODO confirmar endereço exato com o PME
+# Algo que só existe quando a pessoa JÁ está logada (ex.: nome no topo, menu).
+sinal_logado: null                                        # TODO
+
+# Botões que o robô NUNCA clica, mesmo se um seletor apontar para eles.
+# A decisão de enviar/encaminhar é sempre da pessoa.
+textos_proibidos:
+  - encaminhar
+  - autorizar
+  - enviar
+  - assinar
+  - concluir
+  - aprovar
+  - excluir
+  - cancelar demanda
+
+abrir_demanda:
+  # Como chegar numa demanda existente pelo número.
+  campo_numero: null      # TODO campo de busca pelo nº da demanda
+  botao_buscar: null      # TODO
+  link_resultado: null    # TODO
+
+folha_rosto:
+  aba: null               # TODO ex.: "text=Folha de Rosto"
+  campos:
+    finalidade: null      # TODO
+    dfd: null             # TODO (pode ser um seletor de lista)
+    justificativa_fora_pca: null  # TODO
+  botao_salvar: null      # TODO botão "Salvar" (salvar rascunho é permitido)
+
+itens:
+  aba: null               # TODO ex.: "text=Itens"
+  # Incluir item no Mercúrio envolve buscar o Cód.Mat. num pop-up. Até gravarmos
+  # esse fluxo, o robô só mostra os códigos conferidos para a pessoa digitar.
+  botao_novo_item: null   # TODO
+  campos:
+    cod_mat: null         # TODO
+    cod_bem: null         # TODO
+    catmat: null          # TODO "Cód. Compras Gov"
+    quantidade: null      # TODO
+    preco_unitario: null  # TODO
+    complemento: null     # TODO
+  botao_salvar: null      # TODO
+
+etp:
+  aba: null               # TODO ex.: "text=ETP"
+  # Um campo de texto por inciso. Se o Mercúrio numerar como inciso1..inciso13,
+  # basta trocar os nulls.
+  campos:
+    I: null
+    II: null
+    III: null
+    IV: null
+    V: null
+    VI: null
+    VII: null
+    VIII: null
+    IX: null
+    X: null
+    XI: null
+    XII: null
+    XIII: null
+  botao_salvar: null      # TODO
+
+trp:
+  aba: null               # TODO
+  # O TRP costuma ir como PDF anexado. Se for upload, preencha `upload`.
+  upload: null            # TODO input[type=file]
+  botao_salvar: null      # TODO
+
+arp:
+  aba: null               # TODO (abre depois que o ETP estiver completo)
+  # A ARP é uma tabela de riscos com listas. Gravar o fluxo antes de automatizar.
+  botao_novo_risco: null  # TODO

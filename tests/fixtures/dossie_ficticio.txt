@@ -1,0 +1,42 @@
+Demanda 202600099999 - Página 1 / 2
+- Universidade de São Paulo
+Documento da Demanda de Compra Nº 99999 - Ano 2026
+Unidade Despesa: 3 - Escola Politécnica
+Centro Gerencial: \PME ((DEPTO. DE ENG. MECÂNICA))
+Contratação PNCP: 102103-1/2026
+DFD PNCP: 102103-1234/2025
+Valor Total Estimado: 1.469,02
+Requisitante: 0000000 - Pessoa Fictícia (ficticia@exemplo)
+Telefone: (0xx11)0000-0000
+Finalidade: Pilhas para laboratório (DFD 1234/2025). Texto fictício
+para teste.
+Data de Cadastro: 01/01/2026 09:00
+N° Item Classe Contabiliza Cód.Mat. Cód.Bem Cód.Contabiliza Cód.Compras Gov Qtd. Unid.Compra Situação
+1 6135 327786 6775039 1805975 368173 30 UNIDADE Concluído
+Preço Unitário Item PCA (gov.br) Item Despesa Processo Compra
+25,0000 102103-2026/18-1 33903036, 33903050 1/2026
+Descrição - Grupo/Item/Subitem
+CONDUTORES ELETRICOS E EQUIPAMENTOS DE FORCA E DISTRIBUICAO  BATERIAS NAO RECARREGAVEIS  BATERIA PORTATIL NAO /
+RECARREGAVEL/
+Características
+- UNIDADE DE COMPRA: UNIDADE
+- TIPO: TIPO ALCALINA
+- VOLTAGEM: NA VOLTAGEM DE 9V
+Complemento:
+Pilha alcalina 9V.
+Utilizado o catálogo eletrônico de padronização de compras, serviços e obras? Sim
+2 6140 328243 8790361 5166322 2 CARTELA 4 UNIDADE Para compras
+Preço Unitário Item PCA (gov.br) Item Despesa Processo Compra
+32,0000 102103-2026/18-2 44905234 1/2026
+Descrição - Grupo/Item/Subitem
+BATERIAS RECARREGAVEIS PILHA RECARREGAVEL/
+Características
+- MATERIAL UTILIZADO: NI-MH
+- CAPACIDADE NOMINAL: 2500 MAH
+continuação da capacidade
+Utilizado o catálogo eletrônico de padronização de compras, serviços e obras? Sim
+Demanda 202600099999 - Página 2 / 2
+UNIVERSIDADE DE SÃO PAULO
+ ESTUDO TÉCNICO PRELIMINAR
+I - Descrição da necessidade
+1 6135 327786 6775039 1805975 368173 30 UNIDADE Concluído

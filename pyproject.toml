@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "comprasusp"
+version = "0.1.0"
+description = "Automação das demandas de compra do PME (Poli-USP): códigos, especificação, preços, documentos e Mercúrio"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "pyyaml>=6",
+  "requests>=2.31",
+  "pypdf>=4.2",
+  "python-docx>=1.1",
+  "rapidfuzz>=3",
+  "playwright>=1.44",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+comprasusp = "comprasusp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["comprasusp*"]
+
+[tool.setuptools.package-data]
+comprasusp = ["especificacao/*.txt", "mercurio/*.yaml", "documentos/*.yaml"]

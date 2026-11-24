@@ -1,0 +1,14 @@
+<!doctype html>
+<html><body>
+<!-- Página FALSA, só para testar o robô. Não é o Mercúrio. -->
+<div id="usuario">Usuário logado</div>
+<a href="#" id="aba-etp" onclick="document.getElementById('etp').style.display='block'">ETP</a>
+<label>Finalidade <textarea id="finalidade"></textarea></label>
+<input id="codmat">
+<div id="etp" style="display:none">
+  <textarea name="inciso1"></textarea>
+  <textarea name="inciso6"></textarea>
+</div>
+<button id="salvar" onclick="window.salvo=true">Salvar rascunho</button>
+<button id="encaminhar" onclick="window.encaminhado=true">Encaminhar para aprovação</button>
+</body></html>

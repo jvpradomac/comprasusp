@@ -1,0 +1,73 @@
+# Demanda FICTÍCIA para testar o fluxo inteiro. Os códigos são reais (vieram do
+# catálogo do PME); nomes, preços dos fornecedores e sala são inventados.
+# Para uma demanda real: copie este arquivo para entrada/<apelido>.yaml.
+tipo: Compra
+numero: null                     # número no Mercúrio, quando existir
+dfd: 102103-9999/2025            # DFD do PCA (fictício)
+contratacao_pncp: null
+justificativa_fora_pca: null
+verba: Orçamento PME
+finalidade: "Pilhas alcalinas 9 V para multímetros e fontes das bancadas do Laboratório de Medições (DFD 9999/2025)."
+necessidade: >-
+  Os multímetros portáteis das 12 bancadas do Laboratório de Medições usam pilha 9 V.
+  As pilhas acabam ao longo do semestre e as aulas práticas de PME3xxx ficam paradas
+  quando falta reposição.
+local_uso: "Laboratório de Medições, sala L-00 (fictícia)"
+requisitante: "Servidor(a) do PME"
+responsaveis_recebimento:
+  - {nome: "Secretaria PME", ramal: "0000"}
+responsaveis_uso: []
+contratacoes_correlatas: null
+providencias_previas: null
+valor_total_mercurio: null
+itens:
+  - descricao: "Pilha alcalina 9 V, não recarregável"
+    quantidade: 48
+    unidade: UNIDADE
+    tipo_bem: consumo
+    requisitos:
+      - "tensão nominal de 9 V"
+      - "capacidade mínima de 500 mAh"
+      - "validade mínima de 3 anos na data da entrega"
+      - "conforme Resolução CONAMA 401/2008 (sem mercúrio e cádmio acima do limite)"
+    codigos:
+      catmat: 368173
+      cod_mat: 327786
+      cod_bem: 6775039
+      classe: 6135
+      cod_contabiliza: 1805975
+      item_despesa: "33903050"
+      pdm: null
+    orcamentos:
+      - {fornecedor: "Fornecedor A (fictício)", preco_unitario: 22.90, frete: 25.00, data: "2026-11-10", fonte: fornecedor}
+      - {fornecedor: "Fornecedor B (fictício)", preco_unitario: 24.50, frete: 0.00, data: "2026-11-12", fonte: fornecedor}
+      - {fornecedor: "Loja C (fictícia)", preco_unitario: 18.90, frete: 15.00, data: "2026-11-15", fonte: varejo}
+    preco_estimado: null
+textos:
+  # Redigidos pelo Claude a partir de instrucoes/*.md. Campos vazios são completados
+  # pelo gerador quando dá (VI, IX, V, e os campos 3 e 4 do TRP).
+  trp:
+    "1": "Aquisição de 48 pilhas alcalinas 9 V para os multímetros das bancadas do Laboratório de Medições do PME."
+    "2": |
+      Pilha alcalina 9 V, não recarregável, formato retangular padrão.
+      - Tensão nominal de 9 V.
+      - Capacidade mínima de 500 mAh.
+      - Validade mínima de 3 anos na data da entrega.
+      - Produto novo, em embalagem original, conforme Resolução CONAMA 401/2008.
+    "6": "Pilhas sem mercúrio e cádmio acima dos limites da Resolução CONAMA 401/2008. O fornecedor deve indicar ponto de logística reversa."
+    "12": "Verba: Orçamento PME."
+  etp:
+    I: >-
+      Os multímetros portáteis das 12 bancadas do Laboratório de Medições do PME usam pilha 9 V.
+      Sem reposição, as aulas práticas ficam interrompidas. A compra garante a continuidade do ensino.
+    II: "Pilha alcalina 9 V, capacidade mínima de 500 mAh, validade mínima de 3 anos, conforme CONAMA 401/2008."
+    III: "Há oferta ampla no mercado. Pilhas recarregáveis foram consideradas, mas exigem carregadores e controle de recarga que o laboratório não tem."
+    IV: "Fornecimento de 48 pilhas alcalinas 9 V, entrega única no PME. Não há instalação nem assistência técnica."
+    VII: "Item único, sem parcelamento."
+    VIII: "Não há contratações correlatas."
+    X: "Continuidade das aulas práticas sem interrupção por falta de pilhas, Orçamento PME."
+    XI: "Não se aplica: item de prateleira, sem adaptação prévia."
+    XII: "Pilhas usadas serão entregues em ponto de logística reversa, conforme CONAMA 401/2008."
+    XIII: "A contratação é necessária, adequada e vantajosa, nos termos da Lei 14.133/2021."
+  arp:
+    - {risco: "Atraso na entrega", probabilidade: 2, impacto: 2, mitigacao: 2, solucao: "Não exigir prazos exíguos."}

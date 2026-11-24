@@ -12,9 +12,20 @@ Para cada demanda, um pacote de rascunhos:
 4. **Memorial de orçamentos**, seguindo `instrucoes/orcamentos.md`.
 5. **Relatório de checagem**: a lista de `instrucoes/regras-compras.md`, item a item, com OK, ALERTA ou FALTA.
 
+## Ferramentas
+
+Este repositório tem uma linha de comando (`comprasusp`, veja `README.md`). Use-a em vez de fazer contas ou buscas de cabeça:
+
+- `comprasusp buscar-codigo "<item>"` e `comprasusp conferir-codigos <yaml>` para códigos.
+- `comprasusp verificar-descricao <yaml>` antes de fechar a especificação.
+- `comprasusp memorial <yaml>` e `comprasusp pesquisar-precos <yaml>` para preço.
+- `comprasusp gerar <yaml>` para gerar os documentos e a checagem. O gerador preenche sozinho valor total, valor por extenso, quantidades, unidade, tipo de bem e DFD: não escreva esses dados à mão.
+
+A demanda fica em YAML (`exemplos/demanda-exemplo.yaml`). Os textos que você redige vão em `textos:` (`etp`, `trp`, `arp`).
+
 ## Como trabalhar
 
-1. Leia a ficha de entrada (modelo em `entrada/modelo-demanda.md`). Se faltar um dado obrigatório, pergunte antes de inventar. Nunca invente DFD, código de material, preço, número USP ou nome de responsável.
+1. Leia a ficha de entrada (YAML em `entrada/`, ou a ficha em markdown `entrada/modelo-demanda.md`). Se faltar um dado obrigatório, pergunte antes de inventar. Nunca invente DFD, código de material, preço, número USP ou nome de responsável.
 2. Escreva primeiro o TRP, depois o ETP, depois o ARP. O ETP e o TRP precisam dizer a mesma coisa (objeto, quantidades, valores, tipo de bem).
 3. Rode a checagem de `instrucoes/regras-compras.md` sobre o pacote inteiro e corrija o que der antes de entregar.
 4. Entregue em markdown, uma seção por documento, com o relatório de checagem no fim.

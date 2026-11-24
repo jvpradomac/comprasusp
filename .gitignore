@@ -1,7 +1,20 @@
-# Documentos oficiais e dados ficam no Drive da USP, nunca no repositório
+# Documentos oficiais ficam no Drive da USP, nunca no repositório
 *.pdf
 *.docx
 *.xlsx
-dados/
+
+# Pasta de dados: só o catálogo de códigos (sem dados pessoais) é versionado
+dados/*
+!dados/catalogo_usado.csv
+!dados/README.md
+
+# Demandas reais e documentos gerados ficam só no computador do PME
+entrada/*.yaml
 saida/
 .env
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/

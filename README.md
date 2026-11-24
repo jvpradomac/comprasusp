@@ -1,27 +1,84 @@
 # ComprasUSP
 
-Automação da elaboração de demandas de compra do PME (Escola Politécnica da USP) com o Claude.
+Ferramentas para montar demandas de compra do Departamento de Engenharia Mecânica (PME, Poli-USP) no Mercúrio com menos retrabalho: achar os códigos certos, escrever a descrição no ponto, estimar o preço sem pagar caro nem ficar deserta, gerar ETP, TRP e ARP coerentes entre si e preencher o Mercúrio com um robô que a pessoa acompanha.
 
-O foco da primeira fase é gerar, a partir de uma demanda, os três documentos que o Mercúrio exige (ETP, ARP e TRP) e o memorial de orçamentos, prontos para revisão humana. O lançamento no Mercúrio vem depois.
+> Estado: **MVP**. Tudo abaixo já roda e tem teste, menos os seletores do Mercúrio, que estão marcados como TODO até gravarmos as telas (veja [o robô](comprasusp/mercurio/README.md)).
 
-## Estrutura
+## O processo e onde cada parte ajuda
 
-| Pasta | O que tem |
-| --- | --- |
-| `CLAUDE.md` | Como o Claude deve trabalhar neste repositório |
-| `instrucoes/` | Um bloco de instruções por documento (ETP, ARP, TRP), mais regras de Compras e de orçamento |
-| `entrada/` | Modelo da ficha de entrada de uma demanda |
-| `exemplos/` | Índice dos dossiês de exemplo e de benchmark (os PDFs ficam no Drive) |
+A reunião descreveu o caminho de uma compra assim. Ao lado, o que o repositório faz em cada etapa.
+
+| Etapa (como é hoje) | Dor apontada na reunião | O que o comprasusp faz | Comando |
+| --- | --- | --- | --- |
+| 1. Entender o pedido do docente | Informação chega solta | Ficha da demanda em YAML, montada em conversa com o Claude | `/nova-demanda` |
+| 2. Achar os códigos (CATMAT, Cód.Mat., Cód.Bem, classe, despesa) | **A parte mais difícil.** Vários códigos que precisam bater | Busca no catálogo do PME (98 itens já aceitos, tirados de 49 dossiês) e no Compras.gov | `buscar-codigo` |
+| 3. Conferir se os códigos batem | Erro só aparece quando Compras devolve | Confere tipo de bem x item de despesa, combinação já usada, unidade, CATMAT ativo | `conferir-codigos` |
+| 4. Escrever a descrição | Genérica = material ruim; restritiva = deserta ou direcionada | Verificador aponta marca, termo vago, medida exata sem tolerância, falta de norma; Claude reescreve | `verificar-descricao`, `/especificar-item` |
+| 5. Orçamentos e preço | 3 orçamentos com frete, +30% sobre varejo, sem Shopee/ML | Memorial automático com frete e margem; compara com preços que o governo pagou | `memorial`, `pesquisar-precos` |
+| 6. ETP, TRP, ARP | Texto genérico, valores divergentes, extenso errado, tipo de bem trocado | Claude redige pelos blocos de `instrucoes/`; o código preenche valores, extenso, quantidades e tipo de bem | `gerar`, `/gerar-pacote` |
+| 7. Revisão | Ninguém revisa antes de Compras | Checagem de 15 regras + "advogado do diabo" | `checar`, `/advogado-do-diabo` |
+| 8. Lançar no Mercúrio | Copiar e colar campo a campo | Robô Playwright digita com a pessoa logada; nunca encaminha | `mercurio preencher` |
+
+## Como as peças se encaixam
+
+```
+ PDFs antigos (Drive) ──importar-dossies──► dados/catalogo_usado.csv ─┐
+                                                                     │
+ Conversa com o Claude ──/nova-demanda──► entrada/minha.yaml ◄───────┤ buscar-codigo / conferir-codigos
+                                               │                     │
+                         verificar-descricao ◄─┤                     └─ Compras.gov (CATMAT, preços)
+                         memorial / precos   ◄─┤
+                                               ▼
+                       /gerar-pacote ──► saida/minha/ ETP.docx TRP.docx ARP.docx memorial.md checagem.md
+                                               │
+                                     mercurio preencher (pessoa logada) ──► Mercúrio (rascunho)
+```
+
+O arquivo YAML da demanda é o centro: todos os comandos leem e escrevem nele. Um exemplo completo e comentado está em [`exemplos/demanda-exemplo.yaml`](exemplos/demanda-exemplo.yaml).
+
+## Divisão de trabalho: código x Claude x pessoa
+
+- **Código (sem IA, sem custo):** ler PDFs, buscar e conferir códigos, contas do memorial, valor por extenso, consistência entre documentos, preencher telas. Coisas que precisam dar sempre o mesmo resultado.
+- **Claude (assinatura, sem API):** escolher entre candidatos de código explicando o porquê, redigir os textos específicos da demanda, revisar como advogado do diabo. Os comandos `/` em `.claude/commands/` são os blocos de instrução combinados na reunião.
+- **Pessoa:** decide, revisa, faz login, salva, encaminha e assina no USPAssina.
+
+## Módulos
+
+| Pasta | O que é | Explicação curta |
+| --- | --- | --- |
+| `comprasusp/dossie.py` | Leitor de dossiês | Extrai códigos, preço e características dos PDFs do Mercúrio. Descarta dados pessoais. |
+| `comprasusp/codigos/` | Busca e conferência de códigos | `busca.py` procura parecidos; `conferir.py` diz se os códigos batem. |
+| `comprasusp/comprasgov_api.py` | Cliente do Compras.gov | Catálogo CATMAT e preços praticados, API pública sem senha. |
+| `comprasusp/especificacao/` | Verificador de descrição | Regras + lista de marcas (`marcas.txt`, editável). |
+| `comprasusp/precos/` | Preço | `pesquisa.py` (referência pública e alertas), `memorial.py` (orçamentos, frete, margem). |
+| `comprasusp/documentos/` | Documentos | `gerar.py` (Word e markdown), `extenso.py`, `checagem.py`. |
+| `comprasusp/mercurio/` | Robô do Mercúrio | `robo.py` + `seletores.yaml` (TODO). |
+| `instrucoes/` | Blocos de instrução | Como redigir ETP, TRP, ARP e orçamentos; lista de checagem. |
+| `.claude/commands/` | Comandos do Claude | `/nova-demanda`, `/buscar-codigos`, `/especificar-item`, `/pesquisar-precos`, `/gerar-pacote`, `/advogado-do-diabo`, `/lancar-mercurio`. |
+| `tests/` | Testes automáticos | Rodam com `pytest`; usam dados fictícios e uma página falsa do Mercúrio. |
+
+## Começar
+
+Instalação no computador do PME: [INSTALACAO.md](INSTALACAO.md). Depois:
+
+```
+scripts\comprasusp.bat buscar-codigo "pilha alcalina 9v"
+scripts\comprasusp.bat gerar exemplos\demanda-exemplo.yaml
+```
+
+Com o Claude Code aberto na pasta, o caminho mais simples é `/nova-demanda pilhas-lab` e seguir a conversa.
 
 ## Regras de segurança
 
-- Nenhuma senha (Senha Única, Mercúrio, Compras.gov) entra neste repositório, em prompts ou em arquivos.
+- Nenhuma senha (Senha Única, Mercúrio, Compras.gov) entra no repositório, em prompts ou em arquivos. O robô usa o login que a pessoa faz na tela.
+- O robô nunca clica em encaminhar/enviar/autorizar (trava no código e teste automático).
 - Nenhum dado de aluno entra na conta do Claude.
-- PDFs, planilhas e documentos assinados ficam no Drive da USP. Aqui ficam só instruções, código e trechos de exemplo.
-- Todo documento gerado é rascunho. Só vira oficial depois de revisado e assinado no USPAssina por quem responde por ele.
+- PDFs, planilhas e documentos assinados ficam no Drive da USP. Demandas reais (`entrada/*.yaml`) e documentos gerados (`saida/`) ficam só no computador do PME (estão no `.gitignore`).
+- Todo documento gerado é rascunho até ser revisado e assinado no USPAssina.
 
-## Como usar (fase 1)
+## Próximos passos
 
-1. Preencha uma cópia de `entrada/modelo-demanda.md` com os dados da demanda.
-2. Peça ao Claude: "Gere o pacote da demanda a partir de `entrada/<arquivo>.md`".
-3. Revise os rascunhos, ajuste e siga o fluxo normal no Mercúrio.
+1. Gravar os seletores do Mercúrio (15 minutos com quem tem perfil) e testar com uma demanda de rascunho.
+2. Testar a API do Compras.gov a partir da rede da USP (daqui não deu para acessar; o cliente está pronto e testado com respostas simuladas).
+3. Rodar o benchmark: gerar pacotes para metade dos dossiês e comparar com os reais (`exemplos/README.md`).
+4. Cada devolução de Compras vira uma regra nova em `instrucoes/regras-compras.md` e, se der, em `checagem.py`.

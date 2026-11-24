@@ -1,5 +1,7 @@
 # Ficha de entrada da demanda
 
+> Prefira o formato YAML (`exemplos/demanda-exemplo.yaml`), que os comandos do `comprasusp` leem direto. Esta ficha em texto continua valendo para quem preferir preencher assim e pedir ao Claude para converter (`/nova-demanda`).
+
 Copie este arquivo para `entrada/<numero-ou-apelido>.md` e preencha. Campos com * são obrigatórios.
 
 ## Cabeçalho

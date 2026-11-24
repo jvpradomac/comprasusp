@@ -1,0 +1,51 @@
+# Marcas e nomes comerciais que não podem aparecer como exigência na descrição.
+# Uma por linha. Pode acrescentar à vontade. Linhas com # são comentários.
+# Citar marca só é permitido como referência ("ou similar/equivalente") com justificativa (art. 41 Lei 14.133).
+3m
+abb
+agilent
+arduino
+bosch
+brother
+canon
+dell
+dewalt
+duracell
+energizer
+epson
+festo
+fluke
+gedore
+hp
+intel
+keithley
+keysight
+kingston
+lenovo
+loctite
+makita
+metrohm
+minipa
+mitutoyo
+national instruments
+omega
+panasonic
+parker
+philips
+raspberry pi
+rayovac
+rohde
+samsung
+sandisk
+schneider
+siemens
+skf
+starrett
+stanley
+tektronix
+testo
+thermo fisher
+tramontina
+vonder
+weg
+wd-40

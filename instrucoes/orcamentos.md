@@ -17,6 +17,6 @@ Alimenta o inciso VI do ETP e o anexo "Anexo para o elemento VI".
 
 Depois de cada item: **média unitária** e **média total**. No fim: **valor total estimado da contratação**, que deve bater com o ETP e com o cabeçalho do Mercúrio.
 
-## Pesquisa no PNCP (fase 2)
+## Pesquisa de preços públicos
 
-O PNCP tem API pública de consulta. A ideia é buscar, pelo código do item, contratações recentes de outros órgãos e usar como preço de referência, com link e data. Ainda não implementado.
+O PNCP tem API pública de consulta. A ideia é buscar, pelo código do item, contratações recentes de outros órgãos e usar como preço de referência, com link e data. Implementado em `comprasusp/precos/pesquisa.py` (preços praticados do Compras.gov) e `comprasusp pesquisar-precos`. O padrão do memorial é a média, como o PME já faz; `--criterio mediana` reduz o peso de um orçamento fora da curva.
