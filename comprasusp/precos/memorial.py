@@ -57,7 +57,8 @@ def gerar_memorial(demanda: Demanda, politica: Politica | None = None, referenci
     politica = politica or Politica()
     referencias = referencias or {}
     linhas = ["# Memorial de orçamentos", ""]
-    linhas.append(f"Critério: {politica.criterio} dos orçamentos com frete incluído. "
+    nome_criterio = {"media": "média", "mediana": "mediana", "menor": "menor valor"}.get(politica.criterio, politica.criterio)
+    linhas.append(f"Critério: {nome_criterio} dos orçamentos com frete incluído. "
                   f"Orçamentos de varejo acrescidos de {politica.margem_varejo:.0%} para refletir o preço praticado "
                   f"em compras públicas e evitar compra deserta.")
     linhas.append("")
