@@ -130,6 +130,8 @@ def gerar_pacote(d: Demanda, pasta_saida: str | Path, catalogo: list[dict] | Non
     t = completar_textos(d)
     d.textos = t
     relatorio = relatorio_md(checar(d, catalogo=catalogo))
+    from comprasusp import riscos as licoes  # padrões de compras que já deram errado
+    relatorio += "\n\n" + licoes.relatorio_md(licoes.avaliar(d, catalogo))
     arquivos = {}
     (pasta / "memorial.md").write_text(memorial, encoding="utf-8")
     (pasta / "checagem.md").write_text(relatorio, encoding="utf-8")

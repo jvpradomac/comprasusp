@@ -10,6 +10,9 @@ Alimenta o inciso VI do ETP e o anexo "Anexo para o elemento VI".
 - **Preço promocional** derruba a estimativa e deixa a licitação deserta. A prática do departamento é somar cerca de 30% ao preço de varejo. Se aplicar margem, registre no memorial.
 - O código do item no Compras.gov precisa ser coerente com o preço. Compras reclama quando não casa.
 
+- **Lição da chave de partida (84833):** orçamentos de R$ 212, R$ 450 e R$ 565 deram média de R$ 410 e o pregão fracassou. Com R$ 449, R$ 491 e R$ 617 (262154), mesmo texto, a demanda andou. Troque o orçamento destoante em vez de deixá-lo puxar a média.
+- Cote o mesmo produto nos três fornecedores e registre o modelo no campo `produto` do orçamento (70913 misturou três impressoras diferentes).
+
 ## Memorial (tabela)
 
 | Fornecedor | Item | Descrição | Valor unitário | Qtd. | Total | Frete | Total + frete |

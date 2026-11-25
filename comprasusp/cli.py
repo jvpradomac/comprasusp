@@ -187,6 +187,31 @@ def cmd_checar(a):
     gerar_memorial(d)
     d.textos = completar_textos(d)
     print(relatorio_md(checar(d)))
+    from comprasusp import riscos
+    print()
+    print(riscos.relatorio_md(riscos.avaliar(d, _catalogo())))
+
+
+def _catalogo():
+    from comprasusp.codigos.busca import carregar_catalogo
+
+    try:
+        return carregar_catalogo()
+    except Exception:
+        return []
+
+
+def cmd_licoes(a):
+    from comprasusp import riscos
+    from comprasusp.modelo import carregar
+    from comprasusp.precos.memorial import gerar_memorial
+
+    d = carregar(a.demanda)
+    gerar_memorial(d)
+    rs = riscos.avaliar(d, _catalogo())
+    print(riscos.relatorio_md(rs))
+    if any(r.nivel == "ALTO" for r in rs):
+        sys.exit(1)
 
 
 def cmd_mercurio(a):
@@ -202,7 +227,7 @@ def cmd_mercurio(a):
 
     d = carregar(a.demanda)
     gerar_memorial(d)
-    res = robo.preencher(d, trp_pdf=a.trp_pdf, seletores=a.seletores, simular=a.simular)
+    res = robo.preencher(d, trp_pdf=a.trp_pdf, seletores=a.seletores, simular=a.simular, anexo_vi_pdf=a.anexo_vi)
     robo.imprimir_resultado(res)
 
 
@@ -264,10 +289,15 @@ def main(argv=None):
     s.add_argument("demanda")
     s.set_defaults(f=cmd_checar)
 
+    s = sub.add_parser("licoes", help="procura padrões de compras que já deram errado (código, preço, deserta)")
+    s.add_argument("demanda")
+    s.set_defaults(f=cmd_licoes)
+
     s = sub.add_parser("mercurio", help="robô assistido do Mercúrio (Playwright)")
     s.add_argument("acao", choices=["preencher", "gravar"])
     s.add_argument("demanda", nargs="?")
     s.add_argument("--trp-pdf", help="PDF do TRP para anexar")
+    s.add_argument("--anexo-vi", help="PDF do anexo do inciso VI do ETP (tabela-resumo + orçamentos)")
     s.add_argument("--seletores", help="outro arquivo de seletores (padrão: comprasusp/mercurio/seletores.yaml)")
     s.add_argument("--simular", action="store_true", help="mostra o que faria, sem abrir o navegador")
     s.set_defaults(f=cmd_mercurio)

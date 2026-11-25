@@ -9,6 +9,9 @@ O que confere em cada PDF:
   - Valor do ETP (inciso VI) igual ao valor total do cabeçalho da demanda.
   - Valor por extenso: lê o texto escrito à mão e converte de volta em número.
   - Tipo de bem marcado no TRP (☒ Consumo/Permanente) x item de despesa dos itens.
+  - Lições dos erros (comprasusp/riscos.py): código que descreve outro produto
+    (CODIGO_X_PEDIDO), medida do código diferente da pedida (NUMERO_X_CODIGO),
+    produto controlado (PRODUTO_CONTROLADO) e termo de luxo (LUXO).
 """
 from __future__ import annotations
 
@@ -76,7 +79,33 @@ def auditar_texto(texto: str, arquivo: str = "") -> ResultadoDossie:
         res.erros.append(ErroDossie("TIPO_BEM", f"TRP marca bem {next(iter(marcados))}, mas o item de despesa é de "
                                                 f"{', '.join(sorted(tipos_itens))}"))
 
+    _licoes(d, res)
     return res
+
+
+def _licoes(d: Dossie, res: ResultadoDossie) -> None:
+    from comprasusp.riscos import conflitos_codigo, controlados, luxo, numeros_divergentes
+
+    pedidos = []
+    for it in d.itens:
+        cat = it.descricao_grupo + " | " + " ; ".join(f"{k}: {v}" for k, v in it.caracteristicas.items())
+        pedido = it.complemento or ""
+        # complemento só com "especificações conforme TRP" não diz nada: usa a finalidade junto
+        # (só quando a demanda tem um item; com vários, a finalidade fala de todos e confunde)
+        if len(re.sub(r"(?i)especifica.*conforme.*", "", pedido)) < 25 and len(d.itens) == 1:
+            pedido += " " + (d.finalidade or "")
+        pedidos.append(pedido)
+        if not pedido.strip():
+            continue
+        for c in conflitos_codigo(cat, pedido):
+            res.erros.append(ErroDossie("CODIGO_X_PEDIDO", f"item {it.item}: {c}"))
+        for n in numeros_divergentes(cat, pedido):
+            res.erros.append(ErroDossie("NUMERO_X_CODIGO", f"item {it.item}: {n}"))
+    texto = " ".join(pedidos) + " " + (d.finalidade or "")
+    for t in sorted(set(controlados(texto))):
+        res.erros.append(ErroDossie("PRODUTO_CONTROLADO", f"'{t}' costuma exigir licença ou registro (risco de deserta)"))
+    for t in sorted(set(luxo(texto))):
+        res.erros.append(ErroDossie("LUXO", f"termo '{t}' (art. 20 da Lei 14.133 veda artigo de luxo)"))
 
 
 def auditar_pasta(pasta: str | Path) -> list[ResultadoDossie]:
@@ -99,7 +128,9 @@ def relatorio(resultados: list[ResultadoDossie]) -> str:
               f"{len(resultados)} dossiês lidos, {len(com_erro)} com pelo menos um ponto para conferir.", "",
               "Legenda: VALOR_DIVERGENTE = valor do ETP diferente do cabeçalho (pode ser ajuste posterior, mas a regra "
               "é bater); EXTENSO_* = valor por extenso errado ou mal escrito; TIPO_BEM = TRP marca consumo/permanente "
-              "diferente do item de despesa.", "",
+              "diferente do item de despesa; CODIGO_X_PEDIDO = o código escolhido descreve outro produto; "
+              "NUMERO_X_CODIGO = medida do código diferente da pedida; PRODUTO_CONTROLADO = exige licença/registro; "
+              "LUXO = termo de artigo de luxo.", "",
               "| Tipo | Ocorrências |", "|---|---|"]
     linhas += [f"| {k} | {v} |" for k, v in sorted(contagem.items(), key=lambda x: -x[1])]
     linhas += ["", "## Detalhes", ""]

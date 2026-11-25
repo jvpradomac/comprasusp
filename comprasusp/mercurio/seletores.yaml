@@ -1,26 +1,30 @@
-# Mapa da tela do Mercúrio para o robô (Playwright).
+# Mapa das telas do Mercúrio para o robô (Playwright).
 #
-# O QUE É: cada campo do Mercúrio que o robô preenche tem aqui um "seletor",
-# que é o endereço do campo dentro da página (como um CSS ou o texto do rótulo).
+# DE ONDE VEIO: das telas mostradas no documento "Demandas no Sistema Mercúrio -
+# Breve Explicação" (PME, nov/2026), demanda 35921 (Condensador). As abas são:
+#   Demanda | ETP | ARP | TRP | Itens | DFD | PCA | Histórico
+# Os rótulos abaixo são os textos que aparecem na tela, exatamente como no print.
 #
-# POR QUE TEM TODO: ainda não vimos a tela do Mercúrio por dentro. Enquanto um
-# seletor estiver `null`, o robô NÃO mexe naquele campo: ele mostra o texto
-# pronto no terminal para a pessoa colar. Para descobrir os seletores, rode
-#     comprasusp mercurio gravar
-# (veja comprasusp/mercurio/README.md) e cole aqui o que aparecer.
+# POR QUE RÓTULO E NÃO "#id": os prints mostram o texto da tela, não o código HTML.
+# Rótulo visível é mais estável (o Mercúrio pode trocar ids internos) e qualquer
+# pessoa confere olhando a tela. Se um rótulo não for achado, o robô NÃO trava:
+# mostra o texto pronto para colar e segue para o próximo campo.
+# Se alguma tela mudar, rode `comprasusp mercurio gravar` e ajuste aqui.
 #
-# Formatos aceitos para cada seletor (Playwright):
-#   "#idDoCampo"                 CSS por id
-#   "textarea[name='inciso1']"   CSS por atributo
-#   "label=Finalidade"           pelo rótulo visível (o robô usa get_by_label)
-#   "text=Estudo Técnico"        pelo texto visível (para abas e botões)
+# Formatos aceitos:
+#   "campo=Finalidade"              caixa (input/textarea/lista) logo depois do rótulo
+#   "arquivo_de=VI - Estimativa"    botão "Escolher arquivo" logo depois do rótulo
+#   "aba=ETP"                       aba com esse nome exato
+#   "botao=Salvar"                  botão com esse texto
+#   "label=Finalidade"              rótulo HTML de verdade (get_by_label)
+#   "#id", "textarea[name=x]"       CSS comum
 
-url_inicial: "https://uspdigital.usp.br/mercurioweb/"   # TODO confirmar endereço exato com o PME
-# Algo que só existe quando a pessoa JÁ está logada (ex.: nome no topo, menu).
-sinal_logado: null                                        # TODO
+url_inicial: "https://uspdigital.usp.br/mercurioweb/"   # confirmar com o PME (é onde a pessoa já entra hoje)
+# Algo que só existe quando a pessoa JÁ está logada. O título da tela de demanda serve.
+sinal_logado: "text=Alterar Demanda"
 
 # Botões que o robô NUNCA clica, mesmo se um seletor apontar para eles.
-# A decisão de enviar/encaminhar é sempre da pessoa.
+# Na aba Demanda existe "Ação:" + "Encaminhar Demanda": isso é sempre da pessoa.
 textos_proibidos:
   - encaminhar
   - autorizar
@@ -31,61 +35,71 @@ textos_proibidos:
   - excluir
   - cancelar demanda
 
-abrir_demanda:
-  # Como chegar numa demanda existente pelo número.
-  campo_numero: null      # TODO campo de busca pelo nº da demanda
-  botao_buscar: null      # TODO
-  link_resultado: null    # TODO
+# Valores fixos do PME (iguais em todas as demandas, segundo o documento do PME).
+padroes:
+  unidade_despesa: "3 - EP"
+  centro_despesa: "PME"
+  endereco_entrega: "Av. Professor Mello Moraes, 2231"
 
-folha_rosto:
-  aba: null               # TODO ex.: "text=Folha de Rosto"
+demanda:
+  aba: "aba=Demanda"
   campos:
-    finalidade: null      # TODO
-    dfd: null             # TODO (pode ser um seletor de lista)
-    justificativa_fora_pca: null  # TODO
-  botao_salvar: null      # TODO botão "Salvar" (salvar rascunho é permitido)
+    unidade_despesa: "campo=Unidade de Despesa"
+    centro_despesa: "campo=Centro de Despesa"
+    contratacao_pncp: "campo=Contratação Futura PNCP"   # lista: o robô escolhe a opção que contém o nº da DFD
+    endereco_entrega: "campo=Endereço de Entrega"
+    finalidade: "campo=Finalidade"
+    justificativa_fora_pca: "campo=Justificativa fora PCA"  # só aparece quando não há DFD (ex.: 262154)
+  botao_salvar: "botao=Salvar"
 
 itens:
-  aba: null               # TODO ex.: "text=Itens"
-  # Incluir item no Mercúrio envolve buscar o Cód.Mat. num pop-up. Até gravarmos
-  # esse fluxo, o robô só mostra os códigos conferidos para a pessoa digitar.
-  botao_novo_item: null   # TODO
+  aba: "aba=Itens"
+  # A sub-tela "Alterar Item da Demanda" abre quando a pessoa clica no item da lista.
+  # O robô pede para a pessoa abrir cada item e então preenche.
+  titulo_subtela: "text=Alterar Item da Demanda"
   campos:
-    cod_mat: null         # TODO
-    cod_bem: null         # TODO
-    catmat: null          # TODO "Cód. Compras Gov"
-    quantidade: null      # TODO
-    preco_unitario: null  # TODO
-    complemento: null     # TODO
-  botao_salvar: null      # TODO
+    item_pncp: "campo=Item da Contratação (PNCP)"
+    cod_mat: "campo=Código do Material"     # caixa cinza: busca pelo botão "..." (o robô avisa e mostra o código)
+    cod_bem: "campo=Código do Bem"          # idem
+    catmat: "campo=Código Compras Gov"
+    quantidade: "campo=Quantidade"
+    preco_unitario: "campo=Preço Unitário Estimado"
+    especificacao: "campo=Especificação do Item"
+    catalogo_eletronico: "campo=Utilizado o catálogo eletrônico"   # lista: "Sim"
+  botao_salvar: "botao=Salvar"
 
 etp:
-  aba: null               # TODO ex.: "text=ETP"
-  # Um campo de texto por inciso. Se o Mercúrio numerar como inciso1..inciso13,
-  # basta trocar os nulls.
+  aba: "aba=ETP"
+  # Cada inciso tem: título, caixa de texto, "Arquivo: Escolher arquivo" e "Não se aplica".
+  # O rótulo é o começo do título do inciso, que é único na tela.
   campos:
-    I: null
-    II: null
-    III: null
-    IV: null
-    V: null
-    VI: null
-    VII: null
-    VIII: null
-    IX: null
-    X: null
-    XI: null
-    XII: null
-    XIII: null
-  botao_salvar: null      # TODO
-
-trp:
-  aba: null               # TODO
-  # O TRP costuma ir como PDF anexado. Se for upload, preencha `upload`.
-  upload: null            # TODO input[type=file]
-  botao_salvar: null      # TODO
+    I: "campo=I - Descrição da necessidade"
+    II: "campo=II - Descrição dos requisitos"
+    III: "campo=III - Levantamento de mercado"
+    IV: "campo=IV - Descrição da solução"
+    V: "campo=V - Estimativa das quantidades"
+    VI: "campo=VI - Estimativa do valor"
+    VII: "campo=VII - Justificativas para o parcelamento"
+    VIII: "campo=VIII - Contratações correlatas"
+    IX: "campo=IX - Demonstrativo da previsão"
+    X: "campo=X - Demonstrativo dos resultados"
+    XI: "campo=XI - Providências a serem adotadas"
+    XII: "campo=XII - Descrição de possíveis impactos"
+    XIII: "campo=XIII - Manifestação conclusiva"
+  # Anexo do inciso VI: tabela-resumo + os 3 orçamentos (um PDF só).
+  anexo_vi: "arquivo_de=VI - Estimativa do valor"
+  botao_salvar: "botao=Salvar"
 
 arp:
-  aba: null               # TODO (abre depois que o ETP estiver completo)
-  # A ARP é uma tabela de riscos com listas. Gravar o fluxo antes de automatizar.
-  botao_novo_risco: null  # TODO
+  aba: "aba=ARP"
+  # Tabela "ANÁLISE DE RISCO PRELIMINAR" com colunas Tipo de Risco, Probabilidade de
+  # Ocorrência, Estimativa de Impacto, Possibilidade de Mitigação, Índice Geral, Anexo e
+  # Soluções. Os riscos são escolhidos em listas do próprio Mercúrio; o robô mostra
+  # quais escolher (vêm de textos.arp) e a pessoa marca. Automatizar depois de gravar.
+  botao_novo_risco: null
+
+trp:
+  aba: "aba=TRP"
+  observacoes: "campo=Observações"     # o PME escreve "Em anexo."
+  upload: "arquivo_de=Arquivo"         # o TRP vai como PDF anexado
+  botao_salvar: "botao=Salvar"

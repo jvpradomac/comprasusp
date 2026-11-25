@@ -10,33 +10,33 @@ Pega o que já está pronto no YAML da demanda (finalidade, códigos, quantidade
 - Não clica em encaminhar, enviar, autorizar, assinar, aprovar ou excluir. Mesmo que alguém configure errado, existe uma trava no código (`textos_proibidos` em `seletores.yaml` e teste automático).
 - Não roda sozinho de madrugada. Sem a pessoa apertando Enter, nada acontece.
 
-## Por que ainda tem TODO
+## De onde vieram os seletores
 
-Ainda não vimos as telas do Mercúrio por dentro. O robô precisa saber o "endereço" de cada campo (o seletor). Enquanto um seletor está `null` em `seletores.yaml`, o robô não mexe no campo e só mostra o texto pronto para colar. Ou seja: **já dá para usar hoje**, como "cola organizada", e cada seletor configurado tira um copiar-colar.
+Do documento "Demandas no Sistema Mercúrio - Breve Explicação" do PME, que mostra cada tela da demanda 35921 (Condensador). O robô procura cada campo **pelo texto que aparece na tela** ("Finalidade:", "Código Compras Gov:", "VI - Estimativa do valor..."), não por um código interno do HTML. Assim:
 
-## Como descobrir os seletores (15 minutos, uma vez)
+- qualquer pessoa confere o mapa olhando a tela (está tudo em `seletores.yaml`);
+- se um campo não for achado, o robô **não trava**: mostra o texto pronto e segue;
+- foi testado numa cópia das telas (`tests/fixtures/mercurio_telas.html`), com as mesmas abas e rótulos.
 
-Quem tem perfil no Mercúrio roda no computador do PME:
+### O que ele faz em cada aba
 
-```
-scripts\comprasusp.bat mercurio gravar
-```
+| Aba | O robô faz | A pessoa faz |
+|---|---|---|
+| Demanda | Escolhe Unidade de Despesa (3 - EP), Centro de Despesa (PME), Contratação Futura PNCP (pela DFD), Endereço e escreve a Finalidade. Clica em Salvar | Confere. **Nunca** usa "Ação / Encaminhar Demanda" pelo robô |
+| Itens | Para cada item, pede para a pessoa abrir o item e preenche Código Compras Gov, Quantidade, Preço Unitário Estimado, Especificação do Item e "Utilizado o catálogo eletrônico? Sim" | Código do Material e Código do Bem são caixas cinzas com busca pelo botão "...": o robô mostra o código conferido e a pessoa busca |
+| ETP | Escreve os 13 incisos, cada um no seu campo, e anexa o PDF do inciso VI (tabela + orçamentos) | Revisa o texto |
+| ARP | Mostra quais riscos escolher (tipo, probabilidade, impacto, mitigação, solução) | Escolhe nas listas do Mercúrio |
+| TRP | Escreve "Em anexo." em Observações e anexa o PDF do TRP | Envia para assinatura |
 
-1. Abre o Edge com um perfil próprio do comprasusp. Faça login normalmente.
-2. Abra uma demanda em rascunho (ou crie uma de teste e não encaminhe).
-3. Volte ao Prompt e aperte Enter. Abre o **Playwright Inspector**.
-4. No Inspector, clique em **Record**. A senha não é gravada porque o login já foi feito antes.
-5. Clique em cada aba e em cada campo: Folha de Rosto, Itens, ETP (incisos I a XIII), TRP (anexo), ARP. Pode digitar "teste" nos campos.
-6. O Inspector mostra o código, com linhas como `page.locator("#txtInciso1").fill("teste")`. Copie tudo e mande para o Claude (ou cole direto em `seletores.yaml`, trocando os `null`).
-7. Feche o Inspector. **Não salve nem encaminhe a demanda de teste**, ou apague o que digitou.
+### Se algo não for achado
 
-Alternativa: prints das telas com o "Inspecionar elemento" (F12) aberto sobre cada campo também servem.
+Rode `scripts\comprasusp.bat mercurio gravar`, faça login, clique em "Record" no Playwright Inspector e clique no campo. Mande o que aparecer para o Claude ou ajuste o rótulo em `seletores.yaml`.
 
 ## Usar
 
 ```
 scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml --simular      (só mostra o plano)
-scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml --trp-pdf saida\minha-demanda\TRP.pdf
+scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml --trp-pdf saida\minha-demanda\TRP.pdf --anexo-vi saida\minha-demanda\orcamentos.pdf
 ```
 
 Respostas em cada campo: `s` preenche, `n` pula, `p` pausa para você mexer na tela.

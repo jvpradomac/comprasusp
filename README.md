@@ -2,7 +2,7 @@
 
 Ferramentas para montar demandas de compra do Departamento de Engenharia Mecânica (PME, Poli-USP) no Mercúrio com menos retrabalho: achar os códigos certos, escrever a descrição no ponto, estimar o preço sem pagar caro nem ficar deserta, gerar ETP, TRP e ARP coerentes entre si e preencher o Mercúrio com um robô que a pessoa acompanha.
 
-> Estado: **MVP**. Tudo abaixo já roda e tem teste, menos os seletores do Mercúrio, que estão marcados como TODO até gravarmos as telas (veja [o robô](comprasusp/mercurio/README.md)).
+> Estado: **MVP**. Tudo abaixo já roda e tem teste. Os seletores do Mercúrio foram montados a partir das telas do documento do PME e testados numa cópia dessas telas; falta a primeira rodada no Mercúrio de verdade (veja [o robô](comprasusp/mercurio/README.md)).
 
 ## O processo e onde cada parte ajuda
 
@@ -17,6 +17,7 @@ A reunião descreveu o caminho de uma compra assim. Ao lado, o que o repositóri
 | 5. Orçamentos e preço | 3 orçamentos com frete, +30% sobre varejo, sem Shopee/ML | Memorial automático com frete e margem; compara com preços que o governo pagou | `memorial`, `pesquisar-precos` |
 | 6. ETP, TRP, ARP | Texto genérico, valores divergentes, extenso errado, tipo de bem trocado | Claude redige pelos blocos de `instrucoes/`; o código preenche valores, extenso, quantidades e tipo de bem | `gerar`, `/gerar-pacote` |
 | 7. Revisão | Ninguém revisa antes de Compras | Checagem de 15 regras + "advogado do diabo". A mesma lógica audita dossiês antigos | `checar`, `/advogado-do-diabo`, `auditar-dossies` |
+| 7b. Aprender com os erros | Compras fracassadas, desertas e canceladas | 9 padrões tirados dos dossiês que deram errado: código de outro produto, orçamento destoante, item de baixo valor, produto controlado, luxo, copia-e-cola ([detalhes](docs/licoes-dos-erros.md)) | `licoes` |
 | 8. Lançar no Mercúrio | Copiar e colar campo a campo | Robô Playwright digita com a pessoa logada; nunca encaminha | `mercurio preencher` |
 
 ## Como as peças se encaixam
@@ -48,6 +49,10 @@ Rodando `auditar-dossies` nos 49 dossiês do Drive (leva segundos), 26 têm pelo
 
 Nenhum desses erros acontece num pacote gerado pelo comprasusp, porque esses dados são calculados a partir dos itens, não digitados.
 
+## O que os casos que deram errado ensinaram
+
+Dos 54 dossiês de 2026, 13 itens fracassaram, 8 foram cancelados, 3 ficaram desertos e 1 foi revogado. O erro mais comum não é a descrição: é **o código escolhido descrever outro produto** (suporte de parede com código de pedestal, barômetro de mercúrio com código de medidor digital, forno de fusão com código de mufla) e **um orçamento muito baixo puxar a média** (chave de partida: fracassou com R$ 212 x R$ 450 x R$ 565 e foi aprovada, com o mesmo texto, quando o orçamento destoante saiu). `comprasusp licoes` avisa esses padrões antes do envio. Veja [docs/licoes-dos-erros.md](docs/licoes-dos-erros.md).
+
 ## Divisão de trabalho: código x Claude x pessoa
 
 - **Código (sem IA, sem custo):** ler PDFs, buscar e conferir códigos, contas do memorial, valor por extenso, consistência entre documentos, preencher telas. Coisas que precisam dar sempre o mesmo resultado.
@@ -66,7 +71,8 @@ Nenhum desses erros acontece num pacote gerado pelo comprasusp, porque esses dad
 | `comprasusp/especificacao/` | Verificador de descrição | Regras + lista de marcas (`marcas.txt`, editável). |
 | `comprasusp/precos/` | Preço | `pesquisa.py` (referência pública e alertas), `memorial.py` (orçamentos, frete, margem). |
 | `comprasusp/documentos/` | Documentos | `gerar.py` (Word e markdown), `extenso.py`, `checagem.py`. |
-| `comprasusp/mercurio/` | Robô do Mercúrio | `robo.py` + `seletores.yaml` (TODO). |
+| `comprasusp/mercurio/` | Robô do Mercúrio | `robo.py` + `seletores.yaml` (rótulos das telas reais). |
+| `comprasusp/riscos.py` | Lições dos erros | 9 padrões de compras que fracassaram, ficaram desertas ou foram canceladas. |
 | `instrucoes/` | Blocos de instrução | Como redigir ETP, TRP, ARP e orçamentos; lista de checagem. |
 | `.claude/commands/` | Comandos do Claude | `/nova-demanda`, `/buscar-codigos`, `/especificar-item`, `/pesquisar-precos`, `/gerar-pacote`, `/advogado-do-diabo`, `/lancar-mercurio`. |
 | `tests/` | Testes automáticos | Rodam com `pytest`; usam dados fictícios e uma página falsa do Mercúrio. |
@@ -92,7 +98,7 @@ Com o Claude Code aberto na pasta, o caminho mais simples é `/nova-demanda pilh
 
 ## Próximos passos
 
-1. Gravar os seletores do Mercúrio (15 minutos com quem tem perfil) e testar com uma demanda de rascunho.
+1. Rodar `mercurio preencher` uma vez no Mercúrio de verdade, com uma demanda de rascunho, e ajustar o rótulo que não for achado (o robô avisa qual).
 2. Testar a API do Compras.gov a partir da rede da USP (daqui não deu para acessar; o cliente está pronto e testado com respostas simuladas).
 3. Rodar o benchmark: gerar pacotes para metade dos dossiês e comparar com os reais (`exemplos/README.md`).
 4. Cada devolução de Compras vira uma regra nova em `instrucoes/regras-compras.md` e, se der, em `checagem.py`.

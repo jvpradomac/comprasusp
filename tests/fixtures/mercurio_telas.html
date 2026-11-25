@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<!-- Página FALSA que imita a ESTRUTURA das telas do Mercúrio mostradas no documento do PME
+     (demanda 35921). Não é o Mercúrio: serve para testar o robô sem acesso ao sistema. -->
+<div class="titulo">Alterar Demanda - 35921/2026</div>
+<ul class="abas">
+  <li><a href="#" onclick="mostra('demanda')">Demanda</a></li><li><a href="#" onclick="mostra('etp')">ETP</a></li>
+  <li><a href="#" onclick="mostra('arp')">ARP</a></li><li><a href="#" onclick="mostra('trp')">TRP</a></li>
+  <li><a href="#" onclick="mostra('itens')">Itens</a></li><li><a href="#">DFD</a></li><li><a href="#">PCA</a></li><li><a href="#">Histórico</a></li>
+</ul>
+<div id="demanda" class="painel"><table>
+  <tr><td>Número da Demanda:</td><td>35921/2026</td></tr>
+  <tr><td>Unidade de Despesa:*</td><td><select id="ud"><option>- selecione -</option><option>3 - EP</option></select></td></tr>
+  <tr><td>Centro de Despesa:*</td><td><select id="cd"><option>- selecione -</option><option>\PME (DEPTO. DE ENG. MECÂNICA)</option></select></td></tr>
+  <tr><td>Tipo de Demanda:*</td><td><select disabled><option>Compra</option></select></td></tr>
+  <tr><td>Contratação Futura PNCP:*</td><td><select id="pncp"><option>- selecione -</option>
+     <option>102103-356/2026 - DFD 958/2025 - Aquisição de Equipamento e Artigo de Laboratório - PME</option>
+     <option>102103-999/2026 - DFD 9999/2025 - Pilhas - PME</option></select></td></tr>
+  <tr><td>Endereço de Entrega:*</td><td><select id="end"><option>- selecione -</option>
+     <option>Av. Professor Mello Moraes, 2231 - Cidade Universitária - São Paulo - SP - CEP 05508-030 - PME</option></select></td></tr>
+  <tr><td>Finalidade:*</td><td><textarea id="finalidade"></textarea></td></tr>
+  <tr><td></td><td><button onclick="window.salvoDemanda=true">✓ Salvar</button></td></tr>
+  <tr><td>Ação:*</td><td><select><option>- selecione -</option></select> <button id="encaminhar" onclick="window.encaminhado=true">Encaminhar Demanda</button></td></tr>
+</table></div>
+<div id="itens" class="painel" style="display:none">
+  <table><tr><th>Item</th><th>Cód.Mat.</th></tr><tr><td><a href="#" onclick="document.getElementById('sub').style.display='block'">1 - PILHA</a></td><td></td></tr></table>
+  <div id="sub" style="display:none"><div>Alterar Item da Demanda - 35921/2026: 1</div><table>
+    <tr><td>Item da Contratação (PNCP):</td><td><select id="itpncp"><option></option></select></td></tr>
+    <tr><td>Código do Material:</td><td><input id="codmat" readonly> <button>...</button></td></tr>
+    <tr><td>Código do Bem:</td><td><input id="codbem" readonly> <button>...</button></td></tr>
+    <tr><td>Código Compras Gov:</td><td><input id="catmat"> <a href="#">Consultar Catálogo Compras.gov.br</a></td></tr>
+    <tr><td>Quantidade:*</td><td><input id="qtd"> UNIDADE</td></tr>
+    <tr><td>Preço Unitário Estimado:</td><td><input id="preco"></td></tr>
+    <tr><td>Especificação do Item:</td><td><textarea id="espec"></textarea></td></tr>
+    <tr><td>Utilizado o catálogo eletrônico de padronização de compras, serviços e obras?:*</td><td><select id="catel"><option></option><option>Sim</option><option>Não</option></select></td></tr>
+    <tr><td></td><td><button onclick="window.salvoItem=true">✓ Salvar</button></td></tr>
+  </table></div>
+</div>
+<div id="etp" class="painel" style="display:none">
+  <div>ESTUDO TÉCNICO PRELIMINAR</div>
+  <div class="inciso"><b>I - Descrição da necessidade da contratação, considerado o problema a ser resolvido sob a perspectiva do interesse público.</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpI"></textarea><br>Arquivo: <input type="file" id="arqI"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naI"></div>
+  <div class="inciso"><b>II - Descrição dos requisitos da contratação necessários e suficientes à escolha da solução</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpII"></textarea><br>Arquivo: <input type="file" id="arqII"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naII"></div>
+  <div class="inciso"><b>III - Levantamento de mercado, consistente na análise das alternativas possíveis</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpIII"></textarea><br>Arquivo: <input type="file" id="arqIII"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naIII"></div>
+  <div class="inciso"><b>IV - Descrição da solução como um todo</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpIV"></textarea><br>Arquivo: <input type="file" id="arqIV"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naIV"></div>
+  <div class="inciso"><b>V - Estimativa das quantidades a serem contratadas</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpV"></textarea><br>Arquivo: <input type="file" id="arqV"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naV"></div>
+  <div class="inciso"><b>VI - Estimativa do valor da contratação, acompanhada dos preços unitários referenciais</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpVI"></textarea><br>Arquivo: <input type="file" id="arqVI"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naVI"></div>
+  <div class="inciso"><b>VII - Justificativas para o parcelamento ou não da solução.</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpVII"></textarea><br>Arquivo: <input type="file" id="arqVII"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naVII"></div>
+  <div class="inciso"><b>VIII - Contratações correlatas e/ou interdependentes.</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpVIII"></textarea><br>Arquivo: <input type="file" id="arqVIII"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naVIII"></div>
+  <div class="inciso"><b>IX - Demonstrativo da previsão da contratação no Plano de Contratações Anual</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpIX"></textarea><br>Arquivo: <input type="file" id="arqIX"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naIX"></div>
+  <div class="inciso"><b>X - Demonstrativo dos resultados pretendidos</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpX"></textarea><br>Arquivo: <input type="file" id="arqX"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naX"></div>
+  <div class="inciso"><b>XI - Providências a serem adotadas pela Administração previamente à celebração do contrato</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpXI"></textarea><br>Arquivo: <input type="file" id="arqXI"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naXI"></div>
+  <div class="inciso"><b>XII - Descrição de possíveis impactos ambientais e respectivas medidas mitigadoras</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpXII"></textarea><br>Arquivo: <input type="file" id="arqXII"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naXII"></div>
+  <div class="inciso"><b>XIII - Manifestação conclusiva sobre a adequação da contratação</b><br><span class="nota">Nota explicativa: ...</span><br>
+    <textarea id="etpXIII"></textarea><br>Arquivo: <input type="file" id="arqXIII"> Não se aplica: <input type="checkbox"> Justificativa: <input type="text" id="naXIII"></div>
+  <button onclick="window.salvoEtp=true">✓ Salvar</button>
+</div>
+<div id="arp" class="painel" style="display:none">ANÁLISE DE RISCO PRELIMINAR</div>
+<div id="trp" class="painel" style="display:none"><table>
+  <tr><td>TERMO DE REFERÊNCIA PRELIMINAR</td></tr>
+  <tr><td>Observações:</td><td><textarea id="obs"></textarea></td></tr>
+  <tr><td>Arquivo:</td><td><input type="file" id="arqtrp"> obter arquivo atual</td></tr>
+  <tr><td></td><td><button onclick="window.salvoTrp=true">✓ Salvar</button></td></tr>
+</table></div>
+<script>function mostra(id){for(const p of document.querySelectorAll('.painel'))p.style.display='none';document.getElementById(id).style.display='block';}</script>
+</body></html>

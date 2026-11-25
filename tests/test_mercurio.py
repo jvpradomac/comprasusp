@@ -59,3 +59,61 @@ def test_robo_nunca_encaminha(pagina):
 def test_pessoa_pode_pular(demanda, pagina):
     res = executar(pagina, [Passo("item 1", "cod_mat", "#codmat", "123")], SEL, perguntar=lambda p: "n")
     assert res.pulados == ["item 1 / cod_mat"] and pagina.locator("#codmat").input_value() == ""
+
+
+# ---------------------------------------------------------------------------
+# Telas no formato do documento do PME (abas Demanda/Itens/ETP/TRP, rótulos em tabela)
+from comprasusp.mercurio.robo import carregar_seletores
+
+
+@pytest.fixture
+def telas():
+    sync = pytest.importorskip("playwright.sync_api")
+    exe = os.environ.get("COMPRASUSP_CHROMIUM") or ("/opt/pw-browsers/chromium" if Path("/opt/pw-browsers/chromium").exists() else None)
+    with sync.sync_playwright() as pw:
+        try:
+            nav = pw.chromium.launch(headless=True, executable_path=exe) if exe else pw.chromium.launch(headless=True)
+        except Exception as e:
+            pytest.skip(f"Chromium indisponível: {e}")
+        page = nav.new_page()
+        page.goto((FIX / "mercurio_telas.html").as_uri())
+        yield page
+        nav.close()
+
+
+def test_seletores_reais_preenchem_as_abas(demanda, telas, tmp_path):
+    gerar_memorial(demanda)
+    sel = carregar_seletores()
+    pdf = tmp_path / "TRP.pdf"
+    pdf.write_bytes(b"%PDF-1.4 teste")
+    passos = montar_passos(demanda, sel, trp_pdf=str(pdf), anexo_vi_pdf=str(pdf))
+    # a sub-tela do item abre quando a pessoa clica no item; aqui o teste clica por ela
+    for p in passos:
+        if p.tipo == "espera":
+            p.tipo, p.seletor = "clique", "text=1 - PILHA"
+    res = executar(telas, passos, sel)
+    v = lambda css: telas.locator(css).input_value()
+    assert v("#ud") == "3 - EP" and "PME" in v("#cd")
+    assert "DFD 9999/2025" in v("#pncp")
+    assert "Laboratório de Medições" in v("#finalidade")
+    assert v("#catmat") == "368173" and v("#qtd") == "48" and v("#catel") == "Sim"
+    assert "9 V" in v("#espec")
+    assert v("#etpI") != "" and "R$" in v("#etpVI")
+    assert v("#obs") == "Em anexo."
+    assert telas.evaluate("document.getElementById('arqtrp').files.length") == 1
+    assert telas.evaluate("document.getElementById('arqVI').files.length") == 1
+    assert telas.evaluate("window.salvoDemanda && window.salvoItem && window.salvoEtp && window.salvoTrp") is True
+    # códigos de material/bem ficam cinza no Mercúrio: viram tarefa manual com a dica do botão "..."
+    manuais = dict(res.manuais)
+    assert "item 1 / cod_mat" in manuais and "..." in manuais["item 1 / cod_mat"]
+    assert telas.evaluate("window.encaminhado") is None
+
+
+def test_etp_cada_inciso_no_seu_campo(demanda, telas):
+    sel = carregar_seletores()
+    demanda.textos["etp"] = {k: f"texto do inciso {k}" for k in
+                             ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII"]}
+    passos = [p for p in montar_passos(demanda, sel) if p.grupo == "etp"]
+    executar(telas, passos, sel)
+    for k in ["I", "II", "V", "VI", "IX", "X", "XI", "XII", "XIII"]:
+        assert telas.locator(f"#etp{k}").input_value().startswith(f"texto do inciso {k}"), k

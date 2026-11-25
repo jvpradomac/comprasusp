@@ -23,6 +23,7 @@ class Orcamento:
     fonte: str = "fornecedor"  # fornecedor | varejo | pncp | comprasgov
     cnpj: str | None = None
     link: str | None = None
+    produto: str | None = None  # modelo cotado (ex.: "Epson L5590"): orçamentos de produtos diferentes viram alerta
 
 
 @dataclass
@@ -34,6 +35,7 @@ class Codigos:
     cod_contabiliza: int | None = None
     item_despesa: str | None = None  # ex.: 33903052
     pdm: int | None = None
+    descricao_catalogo: str | None = None  # descrição + características do código no catálogo (para comparar com o pedido)
 
 
 @dataclass

@@ -26,4 +26,16 @@ Rode esta lista sobre o pacote inteiro (ETP, ARP, TRP, memorial e aba Itens). Pa
 14. O inciso I cita o uso concreto (sala, laboratório, disciplina ou atividade).
 15. Nenhum inciso ficou genérico a ponto de servir para qualquer compra.
 
+## Lições dos erros (dossiês fracassados, desertos e cancelados de 2026)
+
+16. As características do código (Cód.Bem/CATMAT) descrevem o MESMO produto do item 2 do TRP: mesma forma de montagem, mesmo princípio de funcionamento, mesma potência/capacidade. (60560, 168, 14525, 84833)
+17. Nenhum orçamento está mais de 30% abaixo dos outros, e o maior não passa de 1,5 vez o menor sem explicação. (84833)
+18. Os orçamentos são do mesmo produto, ou de produtos que atendem o mesmo TRP. (70913, 67360)
+19. Item de poucos reais ou demanda de baixo valor: perguntar a Compras se o caminho é adiantamento. (96610, 131114, 9750)
+20. Produto inflamável, pesticida ou com mercúrio: confirmar fornecedor habilitado e separar em demanda própria. (131386, 96610, 168)
+21. Sem termos de artigo de luxo ("gamer", "RGB", "top de linha"). (61639)
+22. O ETP não cita objeto de outra demanda (texto reaproveitado). (70913)
+
+O comando `comprasusp licoes` confere as regras 16 a 22 e mostra o caso real de cada alerta.
+
 Esta lista deve crescer com os motivos reais de devolução. Cada e-mail de correção de Compras vira uma linha nova.
