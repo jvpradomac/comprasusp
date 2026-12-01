@@ -28,10 +28,10 @@ def test_montar_passos_sem_navegador(demanda):
 @pytest.fixture
 def pagina():
     sync = pytest.importorskip("playwright.sync_api")
-    exe = os.environ.get("COMPRASUSP_CHROMIUM") or ("/opt/pw-browsers/chromium" if Path("/opt/pw-browsers/chromium").exists() else None)
+    from comprasusp.navegador import lancar
     with sync.sync_playwright() as pw:
         try:
-            nav = pw.chromium.launch(headless=True, executable_path=exe) if exe else pw.chromium.launch(headless=True)
+            nav = lancar(pw.chromium, headless=True)
         except Exception as e:
             pytest.skip(f"Chromium indisponível: {e}")
         page = nav.new_page()
@@ -69,10 +69,10 @@ from comprasusp.mercurio.robo import carregar_seletores
 @pytest.fixture
 def telas():
     sync = pytest.importorskip("playwright.sync_api")
-    exe = os.environ.get("COMPRASUSP_CHROMIUM") or ("/opt/pw-browsers/chromium" if Path("/opt/pw-browsers/chromium").exists() else None)
+    from comprasusp.navegador import lancar
     with sync.sync_playwright() as pw:
         try:
-            nav = pw.chromium.launch(headless=True, executable_path=exe) if exe else pw.chromium.launch(headless=True)
+            nav = lancar(pw.chromium, headless=True)
         except Exception as e:
             pytest.skip(f"Chromium indisponível: {e}")
         page = nav.new_page()

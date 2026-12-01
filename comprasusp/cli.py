@@ -10,7 +10,8 @@ Cada comando corresponde a uma etapa do processo de compra que discutimos na reu
   verificar-descricao aponta descrição genérica (material ruim) ou restritiva (marca/deserta)
   pesquisar-precos   compara a estimativa com o que o governo pagou (sobrepreço / deserta)
   memorial           calcula o preço estimado a partir dos orçamentos
-  gerar              gera ETP, TRP, ARP, memorial e checagem em saida/
+  gerar              gera ETP, TRP, ARP, memorial, planilha e checagem em saida/ (--pdf: PDFs prontos)
+  pacote             faz tudo de uma vez: confere, checa, gera os PDFs e (opcional) abre o robô
   checar             roda só a checagem do pacote
   mercurio           preenche o Mercúrio com Playwright (pessoa logada, robô assistido)
 """
@@ -170,11 +171,83 @@ def cmd_gerar(a):
     from comprasusp.modelo import carregar
 
     d = carregar(a.demanda)
-    arqs = gerar_pacote(d, _saida(a, d), docx=not a.sem_word)
+    arqs = gerar_pacote(d, _saida(a, d), docx=not a.sem_word, pdf=a.pdf, base=Path(a.demanda).parent)
+    _mostrar_arquivos(arqs)
+    print("\nAbra checagem.md primeiro: tudo que estiver ALERTA ou FALTA precisa de atenção.")
+
+
+def _mostrar_arquivos(arqs: dict) -> None:
     print("Gerado:")
     for k, v in arqs.items():
-        print(f"  {k:9s} {v}")
-    print("\nAbra checagem.md primeiro: tudo que estiver ALERTA ou FALTA precisa de atenção.")
+        if k == "orcamentos_faltando":
+            print(f"  AVISO: PDFs de orçamento não encontrados: {', '.join(v)}")
+        elif k == "orcamentos_sem_pdf":
+            print(f"  AVISO: {v} orçamento(s) sem PDF no YAML (campo `arquivo`); o anexo VI leva só a tabela.")
+        else:
+            print(f"  {k:12s} {v}")
+
+
+def cmd_pacote(a):
+    """Fluxo inteiro da demanda, na ordem do processo. Para só se houver FALTA ou risco ALTO."""
+    from comprasusp import riscos
+    from comprasusp.codigos.conferir import conferir_item
+    from comprasusp.documentos.checagem import checar
+    from comprasusp.documentos.gerar import gerar_pacote
+    from comprasusp.especificacao.verificador import resumo, verificar
+    from comprasusp.modelo import carregar
+
+    d = carregar(a.demanda)
+    pasta = _saida(a, d)
+    cat = _catalogo()
+    print(f"== 1/5 Códigos ({'Compras.gov + catálogo' if a.online else 'catálogo local'}) ==")
+    api = None
+    if a.online:
+        from comprasusp.comprasgov_api import ComprasGov
+        api = ComprasGov()
+    for n, it in enumerate(d.itens, 1):
+        print(f"  Item {n}: {it.descricao[:70]}")
+        for ach in conferir_item(it, catalogo=cat, api=api):
+            print("    ", ach)
+
+    print("\n== 2/5 Descrição ==")
+    for n, it in enumerate(d.itens, 1):
+        print(f"  Item {n}: {resumo(verificar(it.descricao, it.requisitos, tipo_bem=it.tipo_bem))}")
+
+    print("\n== 3/5 Documentos, planilha e PDFs ==")
+    base = Path(a.demanda).parent
+    try:
+        arqs = gerar_pacote(d, pasta, catalogo=cat, pdf=not a.sem_pdf, base=base)
+    except RuntimeError as e:  # nenhum navegador para imprimir o PDF
+        print(f"  PDFs não gerados ({e}). Gerando só Word e markdown.")
+        arqs = gerar_pacote(d, pasta, catalogo=cat, base=base)
+    _mostrar_arquivos(arqs)
+
+    print("\n== 4/5 Checagem e lições dos erros ==")
+    contagem: dict[str, int] = {}
+    for linha in checar(d, catalogo=cat):
+        contagem[linha.status] = contagem.get(linha.status, 0) + 1
+    print("  Checagem:", ", ".join(f"{k} {v}" for k, v in sorted(contagem.items())))
+    rs = riscos.avaliar(d, cat)
+    altos = [r for r in rs if r.nivel == "ALTO"]
+    print(f"  Lições dos erros: {len(rs)} alerta(s), {len(altos)} ALTO")
+    print(f"  Detalhes em {pasta / 'checagem.md'}")
+    bloqueia = bool(contagem.get("FALTA") or altos)
+
+    print("\n== 5/5 Mercúrio ==")
+    if not a.mercurio:
+        print("  Depois de revisar, rode (o robô acha TRP.pdf e anexo-VI.pdf sozinho):")
+        print(f"    comprasusp mercurio preencher {a.demanda}")
+        return
+    if bloqueia and not a.forcar and not a.simular:
+        sys.exit("  Parado: há FALTA ou risco ALTO. Corrija o YAML ou use --forcar.")
+    from comprasusp.mercurio import robo
+    res = robo.preencher(d, trp_pdf=_existe(arqs.get("trp_pdf")), anexo_vi_pdf=_existe(arqs.get("anexo_vi")),
+                         simular=a.simular)
+    robo.imprimir_resultado(res)
+
+
+def _existe(p):
+    return str(p) if p and Path(p).exists() else None
 
 
 def cmd_checar(a):
@@ -227,6 +300,11 @@ def cmd_mercurio(a):
 
     d = carregar(a.demanda)
     gerar_memorial(d)
+    pasta = Path(a.saida) / str(d.numero or Path(a.demanda).stem)
+    a.trp_pdf = a.trp_pdf or _existe(pasta / "TRP.pdf")
+    a.anexo_vi = a.anexo_vi or _existe(pasta / "anexo-VI.pdf")
+    if a.trp_pdf or a.anexo_vi:
+        print(f"Anexos: TRP {a.trp_pdf or '—'} | inciso VI {a.anexo_vi or '—'}")
     res = robo.preencher(d, trp_pdf=a.trp_pdf, seletores=a.seletores, simular=a.simular, anexo_vi_pdf=a.anexo_vi)
     robo.imprimir_resultado(res)
 
@@ -283,7 +361,18 @@ def main(argv=None):
     s.add_argument("demanda")
     s.add_argument("--saida", default=str(RAIZ / "saida"))
     s.add_argument("--sem-word", action="store_true", help="só markdown")
+    s.add_argument("--pdf", action="store_true", help="também gera TRP.pdf, ETP.pdf, ARP.pdf e anexo-VI.pdf")
     s.set_defaults(f=cmd_gerar)
+
+    s = sub.add_parser("pacote", help="fluxo inteiro: códigos, descrição, documentos, PDFs, checagem e robô")
+    s.add_argument("demanda")
+    s.add_argument("--saida", default=str(RAIZ / "saida"))
+    s.add_argument("--online", action="store_true", help="confere CATMAT no Compras.gov (precisa de rede liberada)")
+    s.add_argument("--sem-pdf", action="store_true", help="não gera os PDFs")
+    s.add_argument("--mercurio", action="store_true", help="no fim, abre o robô do Mercúrio com os PDFs gerados")
+    s.add_argument("--simular", action="store_true", help="com --mercurio: só mostra o plano, sem navegador")
+    s.add_argument("--forcar", action="store_true", help="abre o robô mesmo com FALTA ou risco ALTO")
+    s.set_defaults(f=cmd_pacote)
 
     s = sub.add_parser("checar", help="roda a checagem do pacote")
     s.add_argument("demanda")
@@ -300,6 +389,7 @@ def main(argv=None):
     s.add_argument("--anexo-vi", help="PDF do anexo do inciso VI do ETP (tabela-resumo + orçamentos)")
     s.add_argument("--seletores", help="outro arquivo de seletores (padrão: comprasusp/mercurio/seletores.yaml)")
     s.add_argument("--simular", action="store_true", help="mostra o que faria, sem abrir o navegador")
+    s.add_argument("--saida", default=str(RAIZ / "saida"), help="onde procurar TRP.pdf e anexo-VI.pdf gerados")
     s.set_defaults(f=cmd_mercurio)
 
     a = p.parse_args(argv)

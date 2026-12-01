@@ -8,9 +8,10 @@ Como funciona:
     partir dos itens: tipo de bem (consumo/permanente), unidade, quantidade,
     valor total e valor por extenso, DFD. Assim ETP e TRP não divergem.
 
-Saída em `saida/<numero>/`: ETP.docx, TRP.docx, ARP.docx, memorial.md e
-pacote.md (tudo junto, para revisar). No Mercúrio, os .docx viram PDF
-(Arquivo > Salvar como PDF) para anexar, ou o texto é colado nos campos.
+Saída em `saida/<numero>/`: ETP.docx, TRP.docx, ARP.docx, memorial.md,
+pacote.md (tudo junto, para revisar), orcamentos.xlsx (formato do PME) e,
+com pdf=True, TRP.pdf, ETP.pdf, ARP.pdf e anexo-VI.pdf (tabela + PDFs dos
+orçamentos), prontos para o robô anexar no Mercúrio.
 """
 from __future__ import annotations
 
@@ -123,7 +124,9 @@ def _docx(titulo: str, blocos: list[tuple[str, str]], caminho: Path, subtitulo: 
     doc.save(str(caminho))
 
 
-def gerar_pacote(d: Demanda, pasta_saida: str | Path, catalogo: list[dict] | None = None, docx: bool = True) -> dict:
+def gerar_pacote(d: Demanda, pasta_saida: str | Path, catalogo: list[dict] | None = None, docx: bool = True,
+                 pdf: bool = False, base: str | Path | None = None) -> dict:
+    """Gera o pacote. `base` é a pasta do YAML (para achar os PDFs dos orçamentos)."""
     pasta = Path(pasta_saida)
     pasta.mkdir(parents=True, exist_ok=True)
     memorial = gerar_memorial(d, aplicar=True)  # define preco_estimado antes do resto
@@ -148,4 +151,34 @@ def gerar_pacote(d: Demanda, pasta_saida: str | Path, catalogo: list[dict] | Non
                    f"Mitigação {r.get('mitigacao')}\nSolução: {r.get('solucao')}") for r in t.get("arp") or []]
         _docx("ANÁLISE DE RISCO PRELIMINAR", riscos or [("Riscos", "PENDENTE")], pasta / "ARP.docx", f"Demanda {num}")
         arquivos.update(etp=pasta / "ETP.docx", trp=pasta / "TRP.docx", arp=pasta / "ARP.docx")
+    if any(i.orcamentos for i in d.itens):
+        from comprasusp.precos.planilha import gerar_planilha
+        arquivos["planilha"] = gerar_planilha(d, pasta / "orcamentos.xlsx")
+    if pdf:
+        arquivos.update(gerar_pdfs(d, t, pasta, base))
     return arquivos
+
+
+def gerar_pdfs(d: Demanda, t: dict, pasta: Path, base: str | Path | None = None) -> dict:
+    """TRP, ETP, ARP e anexo do inciso VI em PDF. Os orçamentos dos fornecedores entram no anexo VI."""
+    from comprasusp.documentos import pdf as P
+
+    pasta = Path(pasta)
+    tabela = pasta / "_tabela-VI.pdf"
+    P.html_para_pdf({
+        pasta / "TRP.pdf": P.html_trp(d, t, CAMPOS_TRP, ENDERECO),
+        pasta / "ETP.pdf": P.html_etp(d, t, TITULOS_ETP, INCISOS),
+        pasta / "ARP.pdf": P.html_arp(d, t),
+        tabela: P.html_anexo_vi(d),
+    })
+    base = Path(base) if base else Path.cwd()
+    anexos = [base / o.arquivo for i in d.itens for o in i.orcamentos if o.arquivo]
+    anexo, faltando = P.juntar_pdfs([tabela, *anexos], pasta / "anexo-VI.pdf")
+    tabela.unlink(missing_ok=True)
+    saida = {"trp_pdf": pasta / "TRP.pdf", "etp_pdf": pasta / "ETP.pdf", "arp_pdf": pasta / "ARP.pdf", "anexo_vi": anexo}
+    if faltando:
+        saida["orcamentos_faltando"] = faltando
+    sem_arquivo = sum(1 for i in d.itens for o in i.orcamentos if not o.arquivo)
+    if sem_arquivo:
+        saida["orcamentos_sem_pdf"] = sem_arquivo
+    return saida

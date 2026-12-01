@@ -31,7 +31,9 @@ Se o computador é administrado pela Seção de Informática, peça a instalaç�
    scripts\comprasusp.bat buscar-codigo "pilha alcalina 9v" --offline
    scripts\comprasusp.bat gerar exemplos\demanda-exemplo.yaml
    ```
-   O segundo comando cria `saida\demanda-exemplo\` com ETP.docx, TRP.docx, ARP.docx, memorial e checagem.
+   O segundo comando cria `saida\demanda-exemplo\` com ETP.docx, TRP.docx, ARP.docx, memorial e checagem. Para o fluxo inteiro, com PDFs e planilha: `scripts\comprasusp.bat pacote exemplos\demanda-exemplo.yaml`.
+
+Não precisa ser o notebook do PME: qualquer Windows serve. Em cada computador novo, a pessoa faz login no Mercúrio uma vez pela janela do robô.
 
 ## Atualizar
 

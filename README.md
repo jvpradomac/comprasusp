@@ -2,7 +2,7 @@
 
 Ferramentas para montar demandas de compra do Departamento de Engenharia Mecânica (PME, Poli-USP) no Mercúrio com menos retrabalho: achar os códigos certos, escrever a descrição no ponto, estimar o preço sem pagar caro nem ficar deserta, gerar ETP, TRP e ARP coerentes entre si e preencher o Mercúrio com um robô que a pessoa acompanha.
 
-> Estado: **MVP**. Tudo abaixo já roda e tem teste. Os seletores do Mercúrio foram montados a partir das telas do documento do PME e testados numa cópia dessas telas; falta a primeira rodada no Mercúrio de verdade (veja [o robô](comprasusp/mercurio/README.md)).
+> Estado: **MVP com fluxo completo**. Da ficha da demanda até os PDFs anexáveis sai com um comando (`comprasusp pacote`), e tudo tem teste (56 testes, inclusive o robô numa cópia das telas do Mercúrio, rodando no Edge). Falta a primeira rodada no Mercúrio de verdade, com alguém do PME logado (veja [o robô](comprasusp/mercurio/README.md)).
 
 ## O processo e onde cada parte ajuda
 
@@ -15,10 +15,11 @@ A reunião descreveu o caminho de uma compra assim. Ao lado, o que o repositóri
 | 3. Conferir se os códigos batem | Erro só aparece quando Compras devolve | Confere tipo de bem x item de despesa, combinação já usada, unidade, CATMAT ativo | `conferir-codigos` |
 | 4. Escrever a descrição | Genérica = material ruim; restritiva = deserta ou direcionada | Verificador aponta marca, termo vago, medida exata sem tolerância, falta de norma; Claude reescreve | `verificar-descricao`, `/especificar-item` |
 | 5. Orçamentos e preço | 3 orçamentos com frete, +30% sobre varejo, sem Shopee/ML | Memorial automático com frete e margem; compara com preços que o governo pagou | `memorial`, `pesquisar-precos` |
-| 6. ETP, TRP, ARP | Texto genérico, valores divergentes, extenso errado, tipo de bem trocado | Claude redige pelos blocos de `instrucoes/`; o código preenche valores, extenso, quantidades e tipo de bem | `gerar`, `/gerar-pacote` |
+| 6. ETP, TRP, ARP | Texto genérico, valores divergentes, extenso errado, tipo de bem trocado | Claude redige pelos blocos de `instrucoes/`; o código preenche valores, extenso, quantidades e tipo de bem. Sai em Word e em **PDF pronto para anexar** (TRP.pdf, anexo-VI.pdf com tabela + PDFs dos orçamentos) e a **planilha de orçamentos no formato do PME** | `gerar --pdf`, `/gerar-pacote` |
 | 7. Revisão | Ninguém revisa antes de Compras | Checagem de 15 regras + "advogado do diabo". A mesma lógica audita dossiês antigos | `checar`, `/advogado-do-diabo`, `auditar-dossies` |
 | 7b. Aprender com os erros | Compras fracassadas, desertas e canceladas | 9 padrões tirados dos dossiês que deram errado: código de outro produto, orçamento destoante, item de baixo valor, produto controlado, luxo, copia-e-cola ([detalhes](docs/licoes-dos-erros.md)) | `licoes` |
-| 8. Lançar no Mercúrio | Copiar e colar campo a campo | Robô Playwright digita com a pessoa logada; nunca encaminha | `mercurio preencher` |
+| 8. Lançar no Mercúrio | Copiar e colar campo a campo | Robô Playwright digita com a pessoa logada, anexa os PDFs gerados sozinho; nunca encaminha | `mercurio preencher` |
+| Tudo junto | Cada etapa era um comando | Códigos, descrição, documentos, PDFs, checagem e lições em sequência; com `--mercurio`, abre o robô no fim (para se houver FALTA ou risco ALTO) | `pacote` |
 
 ## Como as peças se encaixam
 
@@ -30,7 +31,7 @@ A reunião descreveu o caminho de uma compra assim. Ao lado, o que o repositóri
                          verificar-descricao ◄─┤                     └─ Compras.gov (CATMAT, preços)
                          memorial / precos   ◄─┤
                                                ▼
-                       /gerar-pacote ──► saida/minha/ ETP.docx TRP.docx ARP.docx memorial.md checagem.md
+                       /gerar-pacote ──► saida/minha/ ETP/TRP/ARP (.docx e .pdf) anexo-VI.pdf orcamentos.xlsx checagem.md
                                                │
                                      mercurio preencher (pessoa logada) ──► Mercúrio (rascunho)
 ```
@@ -70,7 +71,9 @@ Dos 54 dossiês de 2026, 13 itens fracassaram, 8 foram cancelados, 3 ficaram des
 | `comprasusp/comprasgov_api.py` | Cliente do Compras.gov | Catálogo CATMAT e preços praticados, API pública sem senha. |
 | `comprasusp/especificacao/` | Verificador de descrição | Regras + lista de marcas (`marcas.txt`, editável). |
 | `comprasusp/precos/` | Preço | `pesquisa.py` (referência pública e alertas), `memorial.py` (orçamentos, frete, margem). |
-| `comprasusp/documentos/` | Documentos | `gerar.py` (Word e markdown), `extenso.py`, `checagem.py`. |
+| `comprasusp/documentos/` | Documentos | `gerar.py` (Word e markdown), `pdf.py` (PDFs para anexar, sem Word), `extenso.py`, `checagem.py`. |
+| `comprasusp/precos/planilha.py` | Planilha | Orçamentos em .xlsx no formato do PME, com fórmulas. |
+| `comprasusp/navegador.py` | Navegador | Usa o Edge ou o Chrome já instalados; só baixa Chromium se não houver nenhum. |
 | `comprasusp/mercurio/` | Robô do Mercúrio | `robo.py` + `seletores.yaml` (rótulos das telas reais). |
 | `comprasusp/riscos.py` | Lições dos erros | 9 padrões de compras que fracassaram, ficaram desertas ou foram canceladas. |
 | `instrucoes/` | Blocos de instrução | Como redigir ETP, TRP, ARP e orçamentos; lista de checagem. |
@@ -83,10 +86,24 @@ Instalação no computador do PME: [INSTALACAO.md](INSTALACAO.md). Depois:
 
 ```
 scripts\comprasusp.bat buscar-codigo "pilha alcalina 9v"
-scripts\comprasusp.bat gerar exemplos\demanda-exemplo.yaml
+scripts\comprasusp.bat pacote exemplos\demanda-exemplo.yaml
+scripts\comprasusp.bat mercurio preencher exemplos\demanda-exemplo.yaml --simular
 ```
 
-Com o Claude Code aberto na pasta, o caminho mais simples é `/nova-demanda pilhas-lab` e seguir a conversa.
+Com o Claude Code aberto na pasta, o caminho mais simples é `/nova-demanda pilhas-lab` e seguir a conversa. No fim, `/gerar-pacote` roda o `pacote`.
+
+### O fluxo de uma demanda, do começo ao fim
+
+1. `/nova-demanda <apelido>` (ou `reaproveitar <PDF antigo>`): o Claude monta `entrada/<apelido>.yaml` conversando.
+2. Coloque os PDFs dos orçamentos numa pasta (ex.: `entrada/orcamentos/`) e aponte cada um no campo `arquivo` do orçamento no YAML.
+3. `/gerar-pacote entrada/<apelido>.yaml`: o Claude redige TRP, ETP e ARP e roda `comprasusp pacote`. Sai tudo em `saida/<apelido>/`.
+4. Revise `checagem.md` e os PDFs.
+5. `comprasusp mercurio preencher entrada/<apelido>.yaml`: login com a Senha Única, o robô preenche e anexa, a pessoa confere, salva e encaminha.
+
+### Preciso estar no computador que já rodou o robô?
+
+Não. O robô é um script do repositório e roda em qualquer Windows com Python, Git e Edge (o Edge já vem no Windows). O que fica preso a cada computador é só o **login**: o navegador do robô guarda a sessão em `%USERPROFILE%\.comprasusp
+avegador`, então na primeira vez em um computador novo a pessoa faz login de novo. O que precisa mesmo é **um perfil no Mercúrio com acesso às demandas do PME**: por isso a primeira rodada real é com o Fernão (ou outra pessoa do PME) logado.
 
 ## Regras de segurança
 
@@ -98,7 +115,7 @@ Com o Claude Code aberto na pasta, o caminho mais simples é `/nova-demanda pilh
 
 ## Próximos passos
 
-1. Rodar `mercurio preencher` uma vez no Mercúrio de verdade, com uma demanda de rascunho, e ajustar o rótulo que não for achado (o robô avisa qual).
+1. Rodar `mercurio preencher` uma vez no Mercúrio de verdade, com uma demanda de rascunho e alguém do PME logado, e ajustar o rótulo que não for achado (o robô avisa qual). Dá para fazer por videochamada: a pessoa compartilha a tela e roda o comando.
 2. Testar a API do Compras.gov a partir da rede da USP (daqui não deu para acessar; o cliente está pronto e testado com respostas simuladas).
 3. Rodar o benchmark: gerar pacotes para metade dos dossiês e comparar com os reais (`exemplos/README.md`).
 4. Cada devolução de Compras vira uma regra nova em `instrucoes/regras-compras.md` e, se der, em `checagem.py`.

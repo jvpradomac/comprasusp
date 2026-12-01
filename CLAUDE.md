@@ -19,6 +19,7 @@ Este repositório tem uma linha de comando (`comprasusp`, veja `README.md`). Use
 - `comprasusp buscar-codigo "<item>"` e `comprasusp conferir-codigos <yaml>` para códigos.
 - `comprasusp verificar-descricao <yaml>` antes de fechar a especificação.
 - `comprasusp memorial <yaml>` e `comprasusp pesquisar-precos <yaml>` para preço.
+- `comprasusp pacote <yaml>` para o fluxo inteiro (códigos, descrição, documentos, PDFs, planilha, checagem). `comprasusp gerar <yaml> --pdf` faz só a geração.
 - `comprasusp gerar <yaml>` para gerar os documentos e a checagem. O gerador preenche sozinho valor total, valor por extenso, quantidades, unidade, tipo de bem e DFD: não escreva esses dados à mão.
 
 A demanda fica em YAML (`exemplos/demanda-exemplo.yaml`). Os textos que você redige vão em `textos:` (`etp`, `trp`, `arp`).

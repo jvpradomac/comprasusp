@@ -284,15 +284,10 @@ def _perguntar_terminal(p: Passo) -> str:
 
 def abrir_navegador(playwright, headless: bool = False):
     """Navegador com perfil persistente: o login fica salvo na máquina, não no código."""
+    from comprasusp.navegador import lancar_persistente
+
     PERFIL.mkdir(parents=True, exist_ok=True)
-    canal = os.environ.get("COMPRASUSP_CANAL")  # "chrome" ou "msedge" usa o navegador já instalado
-    exe = os.environ.get("COMPRASUSP_CHROMIUM")
-    kw = {"headless": headless}
-    if canal:
-        kw["channel"] = canal
-    elif exe:
-        kw["executable_path"] = exe
-    ctx = playwright.chromium.launch_persistent_context(str(PERFIL), **kw)
+    ctx = lancar_persistente(playwright.chromium, str(PERFIL), headless=headless)
     page = ctx.pages[0] if ctx.pages else ctx.new_page()
     return ctx, page
 
@@ -357,7 +352,8 @@ def gravar(seletores: str | None = None) -> None:
             ctx.close()
 
 
-def imprimir_resultado(res: Resultado, saida=sys.stdout) -> None:
+def imprimir_resultado(res: Resultado, saida=None) -> None:
+    saida = saida or sys.stdout
     if res.preenchidos:
         print("\nPreenchidos pelo robô:", file=saida)
         for n in res.preenchidos:

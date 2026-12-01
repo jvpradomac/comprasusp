@@ -24,6 +24,7 @@ class Orcamento:
     cnpj: str | None = None
     link: str | None = None
     produto: str | None = None  # modelo cotado (ex.: "Epson L5590"): orçamentos de produtos diferentes viram alerta
+    arquivo: str | None = None  # PDF do orçamento (caminho relativo ao YAML): entra no anexo do inciso VI
 
 
 @dataclass

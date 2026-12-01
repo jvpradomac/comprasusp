@@ -39,6 +39,7 @@ itens:
       item_despesa: "33903050"
       pdm: null
     orcamentos:
+      # arquivo: PDF do orçamento, relativo a este YAML (ex.: orcamentos/fornecedor-a.pdf). Entra no anexo-VI.pdf.
       - {fornecedor: "Fornecedor A (fictício)", preco_unitario: 22.90, frete: 25.00, data: "2026-11-10", fonte: fornecedor}
       - {fornecedor: "Fornecedor B (fictício)", preco_unitario: 24.50, frete: 0.00, data: "2026-11-12", fonte: fornecedor}
       - {fornecedor: "Loja C (fictícia)", preco_unitario: 18.90, frete: 15.00, data: "2026-11-15", fonte: varejo}

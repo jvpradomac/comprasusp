@@ -35,8 +35,16 @@ Rode `scripts\comprasusp.bat mercurio gravar`, faça login, clique em "Record" n
 ## Usar
 
 ```
-scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml --simular      (só mostra o plano)
-scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml --trp-pdf saida\minha-demanda\TRP.pdf --anexo-vi saida\minha-demanda\orcamentos.pdf
+scripts\comprasusp.bat pacote entrada\minha-demanda.yaml                          (gera TRP.pdf e anexo-VI.pdf)
+scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml --simular    (só mostra o plano)
+scripts\comprasusp.bat mercurio preencher entrada\minha-demanda.yaml              (acha os PDFs em saida\ sozinho)
 ```
+
+`--trp-pdf` e `--anexo-vi` continuam valendo para usar outros arquivos.
+
+## Em que computador roda
+
+Em qualquer Windows com o repositório instalado ([INSTALACAO.md](../../INSTALACAO.md)). O navegador do robô guarda a sessão em `%USERPROFILE%\.comprasusp
+avegador`; em computador novo, a pessoa só faz login de novo. Precisa de um perfil no Mercúrio com acesso às demandas do PME.
 
 Respostas em cada campo: `s` preenche, `n` pula, `p` pausa para você mexer na tela.
